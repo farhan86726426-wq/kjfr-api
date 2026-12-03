@@ -14,6 +14,7 @@ import {
   Min,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { IsSafeUrl } from '../../common/validators/is-safe-url.validator';
 
 export class CreateBeneficiaryStoryDto {
   @ApiProperty()
@@ -59,7 +60,7 @@ export class CreateBeneficiaryStoryDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsSafeUrl({ allowRelative: true })
   @MaxLength(1024)
   coverImageUrl?: string | null;
 
@@ -67,7 +68,7 @@ export class CreateBeneficiaryStoryDto {
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(10)
-  @IsString({ each: true })
+  @IsSafeUrl({ allowRelative: true }, { each: true })
   @MaxLength(1024, { each: true })
   additionalImages?: string[];
 
@@ -152,7 +153,7 @@ export class UpdateBeneficiaryStoryDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsSafeUrl({ allowRelative: true })
   @MaxLength(1024)
   coverImageUrl?: string | null;
 
@@ -160,7 +161,7 @@ export class UpdateBeneficiaryStoryDto {
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(10)
-  @IsString({ each: true })
+  @IsSafeUrl({ allowRelative: true }, { each: true })
   @MaxLength(1024, { each: true })
   additionalImages?: string[];
 

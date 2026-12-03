@@ -16,7 +16,6 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { memoryStorage } from 'multer';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { AuthenticatedAdminContext } from '../auth/strategies/jwt.strategy';
@@ -30,8 +29,6 @@ import { Roles } from '../common/decorators/roles.decorator';
 import { AdminUploadImageQueryDto, UploadFolder } from './dto/upload.dto';
 import { UploadService } from './upload.service';
 
-const MAX_MULTER_BYTES = 10 * 1024 * 1024;
-
 @ApiTags('Public - Uploads')
 @Controller('public/uploads')
 export class PublicUploadController {
@@ -39,12 +36,7 @@ export class PublicUploadController {
 
   @Post('payment-proof')
   @Throttle({ default: { limit: 10, ttl: 60000 } })
-  @UseInterceptors(
-    FileInterceptor('file', {
-      storage: memoryStorage(),
-      limits: { fileSize: MAX_MULTER_BYTES, files: 1 },
-    }),
-  )
+  @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
@@ -85,12 +77,7 @@ export class AdminUploadController {
   constructor(private readonly uploadService: UploadService) {}
 
   @Post('image')
-  @UseInterceptors(
-    FileInterceptor('file', {
-      storage: memoryStorage(),
-      limits: { fileSize: MAX_MULTER_BYTES, files: 1 },
-    }),
-  )
+  @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {

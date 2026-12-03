@@ -19,7 +19,9 @@ import { AdminRole } from '../common/constants/roles.constant';
 const PUBLIC_ROOM = 'public';
 const ADMIN_ROOM = 'admin';
 
-function parseCookieHeader(cookieHeader: string | undefined): Record<string, string> {
+function parseCookieHeader(
+  cookieHeader: string | undefined,
+): Record<string, string> {
   if (!cookieHeader) {
     return {};
   }
@@ -37,10 +39,6 @@ function parseCookieHeader(cookieHeader: string | undefined): Record<string, str
 
 @WebSocketGateway({
   namespace: '/realtime',
-  cors: {
-    origin: true,
-    credentials: true,
-  },
 })
 export class RealtimeGateway
   implements OnGatewayConnection, OnGatewayDisconnect
@@ -58,6 +56,14 @@ export class RealtimeGateway
   ) {}
 
   async handleConnection(client: Socket): Promise<void> {
+    const origin = client.handshake.headers?.origin;
+    const allowedOrigins = this.configService.get<string[]>('cors.origins', []);
+    if (origin && !allowedOrigins.includes(origin)) {
+      this.logger.warn(`Blocked WebSocket connection from origin=${origin}`);
+      client.disconnect(true);
+      return;
+    }
+
     await client.join(PUBLIC_ROOM);
     client.data.isAdmin = false;
 

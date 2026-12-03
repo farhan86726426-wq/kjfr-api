@@ -15,6 +15,7 @@ import {
   Min,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { IsSafeUrl } from '../../common/validators/is-safe-url.validator';
 import { ActivityStatus } from '../entities/activity.entity';
 
 export class CreateActivityDto {
@@ -47,7 +48,7 @@ export class CreateActivityDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsSafeUrl({ allowRelative: true })
   @MaxLength(1024)
   coverImageUrl?: string | null;
 
@@ -55,7 +56,7 @@ export class CreateActivityDto {
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(10)
-  @IsString({ each: true })
+  @IsSafeUrl({ allowRelative: true }, { each: true })
   @MaxLength(1024, { each: true })
   additionalImages?: string[];
 
@@ -125,7 +126,7 @@ export class UpdateActivityDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsSafeUrl({ allowRelative: true })
   @MaxLength(1024)
   coverImageUrl?: string | null;
 
@@ -133,7 +134,7 @@ export class UpdateActivityDto {
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(10)
-  @IsString({ each: true })
+  @IsSafeUrl({ allowRelative: true }, { each: true })
   @MaxLength(1024, { each: true })
   additionalImages?: string[];
 

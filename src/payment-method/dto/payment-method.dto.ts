@@ -11,6 +11,7 @@ import {
   Min,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { IsSafeUrl } from '../../common/validators/is-safe-url.validator';
 import { PaymentMethodType } from '../entities/payment-method.entity';
 
 export class CreatePaymentMethodDto {
@@ -30,7 +31,7 @@ export class CreatePaymentMethodDto {
   @MaxLength(120)
   accountNumber!: string;
 
-  @ApiProperty({ example: 'Roumari Janakalyan Welfare Foundation' })
+  @ApiProperty({ example: 'Karye-Hasana-Foundation-Roumari' })
   @IsString()
   @IsNotEmpty()
   @MaxLength(180)
@@ -68,7 +69,7 @@ export class CreatePaymentMethodDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsSafeUrl({ allowRelative: true })
   @MaxLength(1024)
   logoUrl?: string | null;
 
@@ -144,7 +145,7 @@ export class UpdatePaymentMethodDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsSafeUrl({ allowRelative: true })
   @MaxLength(1024)
   logoUrl?: string | null;
 

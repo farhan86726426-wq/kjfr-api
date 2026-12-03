@@ -15,6 +15,7 @@ dotenv.config();
 
 const connectionUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
 const useSsl = process.env.DB_SSL !== 'false';
+const rejectUnauthorized = process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false';
 
 export default new DataSource({
   type: 'postgres',
@@ -33,5 +34,5 @@ export default new DataSource({
   ],
   migrations: ['src/database/migrations/*{.ts,.js}'],
   synchronize: false,
-  ssl: useSsl ? { rejectUnauthorized: false } : false,
+  ssl: useSsl ? { rejectUnauthorized } : false,
 });

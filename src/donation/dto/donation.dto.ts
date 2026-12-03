@@ -11,6 +11,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { IsSafeUrl } from '../../common/validators/is-safe-url.validator';
 import { DonationStatus } from '../entities/donation.entity';
 
 export class CreatePublicDonationDto {
@@ -60,7 +61,7 @@ export class CreatePublicDonationDto {
 
   @ApiPropertyOptional({ description: 'Uploaded payment proof URL' })
   @IsOptional()
-  @IsString()
+  @IsSafeUrl({ allowRelative: false })
   @MaxLength(1024)
   paymentScreenshotUrl?: string | null;
 

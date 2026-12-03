@@ -1,4 +1,4 @@
-# RJF (Roumari Janakalyan Welfare Foundation) — Backend API
+# Karye-Hasana-Foundation-Roumari (KJFR) — Backend API
 
 Production-grade REST API backend built with **NestJS**, **TypeScript**, **TypeORM**, **Passport.js**, **Socket.IO**, and **Neon PostgreSQL**.
 

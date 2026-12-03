@@ -10,7 +10,8 @@ async function seedSuperAdmin(): Promise<void> {
   const email = process.env.INITIAL_ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.INITIAL_ADMIN_PASSWORD;
   const fullName =
-    process.env.INITIAL_ADMIN_NAME?.trim() || 'RJF Super Admin';
+    process.env.INITIAL_ADMIN_NAME?.trim() ||
+    'Karye-Hasana-Foundation-Roumari Super Admin';
 
   if (!email || !password) {
     throw new Error(

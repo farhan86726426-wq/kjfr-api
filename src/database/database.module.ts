@@ -31,6 +31,10 @@ export const ALL_ENTITIES = [
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
         const useSsl = configService.get<boolean>('database.ssl', true);
+        const rejectUnauthorized = configService.get<boolean>(
+          'database.sslRejectUnauthorized',
+          true,
+        );
         const poolMax = configService.get<number>('database.poolMax', 10);
 
         return {
@@ -39,7 +43,7 @@ export const ALL_ENTITIES = [
           entities: ALL_ENTITIES,
           synchronize: false,
           migrationsRun: false,
-          ssl: useSsl ? { rejectUnauthorized: false } : false,
+          ssl: useSsl ? { rejectUnauthorized } : false,
           extra: {
             max: poolMax,
             idleTimeoutMillis: 30000,

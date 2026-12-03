@@ -7,6 +7,7 @@ export const envValidationSchema = Joi.object({
   PORT: Joi.number().port().default(3000),
   API_PREFIX: Joi.string().default('api/v1'),
   TRUST_PROXY: Joi.boolean().default(false),
+  SWAGGER_ENABLED: Joi.boolean().optional(),
 
   DATABASE_URL: Joi.string().uri({ scheme: ['postgres', 'postgresql'] }).required(),
   DIRECT_URL: Joi.string()
@@ -14,6 +15,7 @@ export const envValidationSchema = Joi.object({
     .optional()
     .allow(''),
   DB_SSL: Joi.boolean().default(true),
+  DB_SSL_REJECT_UNAUTHORIZED: Joi.boolean().default(true),
   DB_POOL_MAX: Joi.number().integer().min(1).max(100).default(10),
 
   JWT_ACCESS_SECRET: Joi.string().min(32).required(),

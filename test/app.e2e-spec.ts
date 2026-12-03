@@ -345,7 +345,7 @@ describe('RJF Backend API (e2e)', () => {
       csrf = adminCookies.rjf_csrf_token;
     });
 
-    it('rejects non-whitelisted DTO properties (mass assignment protection)', async () => {
+    it('rejects non-whitelisted DTO properties (mass assignment protection) and unsafe URL schemes', async () => {
       const res = await request(app.getHttpServer())
         .patch('/api/v1/admin/hero')
         .set('Cookie', toCookieHeader(adminCookies))
@@ -357,6 +357,16 @@ describe('RJF Backend API (e2e)', () => {
         .expect(400);
 
       expect(res.body.success).toBe(false);
+
+      await request(app.getHttpServer())
+        .patch('/api/v1/admin/hero')
+        .set('Cookie', toCookieHeader(adminCookies))
+        .set('x-csrf-token', csrf)
+        .send({
+          headingBn: 'রৌমারী জনকল্যাণ ফাউন্ডেশন',
+          primaryButtonUrl: 'javascript:alert(1)',
+        })
+        .expect(400);
     });
 
     it('manages singleton Hero content and hides unpublished hero publicly', async () => {

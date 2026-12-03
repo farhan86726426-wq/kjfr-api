@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsBoolean, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsSafeUrl } from '../../common/validators/is-safe-url.validator';
 
 export class UpsertHeroDto {
   @ApiProperty({ description: 'Bengali heading for homepage hero' })
@@ -27,7 +28,7 @@ export class UpsertHeroDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsSafeUrl({ allowRelative: true })
   @MaxLength(1024)
   imageUrl?: string | null;
 
@@ -39,7 +40,7 @@ export class UpsertHeroDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsSafeUrl({ allowRelative: true })
   @MaxLength(512)
   primaryButtonUrl?: string | null;
 
@@ -51,7 +52,7 @@ export class UpsertHeroDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsSafeUrl({ allowRelative: true })
   @MaxLength(512)
   secondaryButtonUrl?: string | null;
 

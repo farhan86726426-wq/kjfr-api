@@ -12,6 +12,7 @@ import {
   Min,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { IsSafeUrl } from '../../common/validators/is-safe-url.validator';
 
 export class CreateDonationFundDto {
   @ApiProperty({ example: 'Emergency Flood Relief Fund' })
@@ -49,7 +50,7 @@ export class CreateDonationFundDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsSafeUrl({ allowRelative: true })
   @MaxLength(1024)
   imageUrl?: string | null;
 
@@ -127,7 +128,7 @@ export class UpdateDonationFundDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsSafeUrl({ allowRelative: true })
   @MaxLength(1024)
   imageUrl?: string | null;
 

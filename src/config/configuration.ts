@@ -3,10 +3,12 @@ export interface AppConfiguration {
   port: number;
   apiPrefix: string;
   trustProxy: boolean;
+  swaggerEnabled: boolean;
   database: {
     url: string;
     directUrl: string;
     ssl: boolean;
+    sslRejectUnauthorized: boolean;
     poolMax: number;
   };
   jwt: {
@@ -47,12 +49,17 @@ export interface AppConfiguration {
 export default (): AppConfiguration => {
   const nodeEnv = process.env.NODE_ENV || 'development';
   const corsRaw = process.env.CORS_ORIGINS || '';
+  const normalizeOrigin = (val: string) => val.trim().replace(/\/+$/, '');
+  const frontendUrl = normalizeOrigin(process.env.FRONTEND_URL || '');
+  const adminFrontendUrl = normalizeOrigin(
+    process.env.ADMIN_FRONTEND_URL || '',
+  );
   const origins = Array.from(
     new Set(
       [
-        ...corsRaw.split(',').map((o) => o.trim()),
-        process.env.FRONTEND_URL?.trim() || '',
-        process.env.ADMIN_FRONTEND_URL?.trim() || '',
+        ...corsRaw.split(',').map(normalizeOrigin),
+        frontendUrl,
+        adminFrontendUrl,
       ].filter(Boolean),
     ),
   );
@@ -62,10 +69,16 @@ export default (): AppConfiguration => {
     port: parseInt(process.env.PORT || '3000', 10),
     apiPrefix: process.env.API_PREFIX || 'api/v1',
     trustProxy: process.env.TRUST_PROXY === 'true',
+    swaggerEnabled:
+      process.env.SWAGGER_ENABLED !== undefined
+        ? process.env.SWAGGER_ENABLED === 'true'
+        : nodeEnv !== 'production',
     database: {
       url: process.env.DATABASE_URL!,
       directUrl: process.env.DIRECT_URL || process.env.DATABASE_URL!,
       ssl: process.env.DB_SSL !== 'false',
+      sslRejectUnauthorized:
+        process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false',
       poolMax: parseInt(process.env.DB_POOL_MAX || '10', 10),
     },
     jwt: {
@@ -87,8 +100,8 @@ export default (): AppConfiguration => {
       domain: process.env.COOKIE_DOMAIN || undefined,
     },
     cors: {
-      frontendUrl: process.env.FRONTEND_URL!,
-      adminFrontendUrl: process.env.ADMIN_FRONTEND_URL!,
+      frontendUrl,
+      adminFrontendUrl,
       origins,
     },
     throttle: {

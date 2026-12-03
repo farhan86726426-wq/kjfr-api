@@ -13,6 +13,7 @@ import {
   Min,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { IsSafeUrl } from '../../common/validators/is-safe-url.validator';
 
 export class CreateAdvisorDto {
   @ApiProperty()
@@ -38,7 +39,7 @@ export class CreateAdvisorDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsSafeUrl({ allowRelative: true })
   @MaxLength(1024)
   profileImageUrl?: string | null;
 
@@ -115,7 +116,7 @@ export class UpdateAdvisorDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsSafeUrl({ allowRelative: true })
   @MaxLength(1024)
   profileImageUrl?: string | null;
 

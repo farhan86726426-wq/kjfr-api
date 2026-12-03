@@ -8,6 +8,7 @@ import * as express from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { ACCESS_TOKEN_COOKIE } from './common/constants/cookies.constant';
+import { CorsIoAdapter } from './realtime/cors-io.adapter';
 
 async function bootstrap(): Promise<void> {
   const logger = new Logger('Bootstrap');
@@ -17,6 +18,9 @@ async function bootstrap(): Promise<void> {
   if (configService.get<boolean>('trustProxy', false)) {
     app.set('trust proxy', 1);
   }
+
+  app.enableShutdownHooks();
+  app.useWebSocketAdapter(new CorsIoAdapter(app, configService));
 
   const apiPrefix = configService.get<string>('apiPrefix', 'api/v1');
   app.setGlobalPrefix(apiPrefix);
@@ -59,26 +63,30 @@ async function bootstrap(): Promise<void> {
     }),
   );
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('RJF (Roumari Janakalyan Welfare Foundation) API')
-    .setDescription(
-      'Production-grade REST API backend for RJF public website and Super Admin dashboard.',
-    )
-    .setVersion('1.0.0')
-    .addCookieAuth(ACCESS_TOKEN_COOKIE)
-    .addBearerAuth()
-    .build();
+  if (configService.get<boolean>('swaggerEnabled', false)) {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('Karye-Hasana-Foundation-Roumari (KJFR) API')
+      .setDescription(
+        'Production-grade REST API backend for Karye-Hasana-Foundation-Roumari public website and Super Admin dashboard.',
+      )
+      .setVersion('1.0.0')
+      .addCookieAuth(ACCESS_TOKEN_COOKIE)
+      .addBearerAuth()
+      .build();
 
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('api/docs', app, document, {
-    swaggerOptions: {
-      persistAuthorization: true,
-    },
-  });
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('api/docs', app, document, {
+      swaggerOptions: {
+        persistAuthorization: true,
+      },
+    });
+  }
 
   const port = configService.get<number>('port', 3000);
   await app.listen(port);
-  logger.log(`RJF API running on port ${port} with prefix /${apiPrefix}`);
+  logger.log(
+    `Karye-Hasana-Foundation-Roumari API running on port ${port} with prefix /${apiPrefix}`,
+  );
 }
 
 void bootstrap();
