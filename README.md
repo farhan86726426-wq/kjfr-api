@@ -64,7 +64,7 @@ Modular feature-based NestJS architecture under `src/`:
    ```
 
 6. **Swagger / OpenAPI Documentation**
-   - Available at: `http://localhost:3000/api/docs`
+   - Available at: `http://localhost:3000/api/v1/docs`
 
 ---
 

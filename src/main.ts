@@ -74,10 +74,33 @@ async function bootstrap(): Promise<void> {
       .addBearerAuth()
       .build();
 
-    const document = SwaggerModule.createDocument(app, swaggerConfig);
-    SwaggerModule.setup('api/docs', app, document, {
+    const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('docs', app, swaggerDocument, {
+      useGlobalPrefix: true,
       swaggerOptions: {
         persistAuthorization: true,
+        withCredentials: true,
+        requestInterceptor: (req: {
+          method?: string;
+          headers: Record<string, string>;
+        }) => {
+          const browserDoc = (
+            globalThis as unknown as { document?: { cookie?: string } }
+          ).document;
+          if (
+            req.method &&
+            !['GET', 'HEAD', 'OPTIONS'].includes(req.method.toUpperCase()) &&
+            browserDoc?.cookie
+          ) {
+            const match = browserDoc.cookie.match(
+              /(?:^|;\s*)rjf_csrf_token=([^;]+)/,
+            );
+            if (match) {
+              req.headers['X-CSRF-Token'] = decodeURIComponent(match[1]);
+            }
+          }
+          return req;
+        },
       },
     });
   }
