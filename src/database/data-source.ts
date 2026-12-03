@@ -1,0 +1,37 @@
+import * as dotenv from 'dotenv';
+import { DataSource } from 'typeorm';
+import { Activity } from '../activity/entities/activity.entity';
+import { AdminUser } from '../admin/entities/admin-user.entity';
+import { Advisor } from '../advisor/entities/advisor.entity';
+import { AuditLog } from '../audit-log/entities/audit-log.entity';
+import { RefreshSession } from '../auth/entities/refresh-session.entity';
+import { BeneficiaryStory } from '../beneficiary-story/entities/beneficiary-story.entity';
+import { DonationFund } from '../donation-fund/entities/donation-fund.entity';
+import { Donation } from '../donation/entities/donation.entity';
+import { HeroContent } from '../hero/entities/hero-content.entity';
+import { PaymentMethod } from '../payment-method/entities/payment-method.entity';
+
+dotenv.config();
+
+const connectionUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
+const useSsl = process.env.DB_SSL !== 'false';
+
+export default new DataSource({
+  type: 'postgres',
+  url: connectionUrl,
+  entities: [
+    AdminUser,
+    RefreshSession,
+    HeroContent,
+    DonationFund,
+    PaymentMethod,
+    Donation,
+    BeneficiaryStory,
+    Activity,
+    Advisor,
+    AuditLog,
+  ],
+  migrations: ['src/database/migrations/*{.ts,.js}'],
+  synchronize: false,
+  ssl: useSsl ? { rejectUnauthorized: false } : false,
+});
