@@ -1,0 +1,144 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Injectable,
+  Module,
+  NotFoundException,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import { InjectRepository, TypeOrmModule } from '@nestjs/typeorm';
+import { Transform } from 'class-transformer';
+import { IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { Repository } from 'typeorm';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { AdminRole } from '../common/constants/roles.constant';
+import { Roles } from '../common/decorators/roles.decorator';
+import { FinancialEntry } from './entities/financial-entry.entity';
+
+export class UpsertFinancialEntryDto {
+  @IsString() @IsNotEmpty() @MaxLength(40) date!: string;
+  @IsIn(['income', 'expense']) type!: 'income' | 'expense';
+  @IsString() @IsNotEmpty() @MaxLength(140) category!: string;
+  @IsString() @IsNotEmpty() @MaxLength(240) title!: string;
+  @Transform(({ value }) => String(value ?? '').replace(/,/g, '').trim())
+  @Matches(/^\d+(\.\d{1,2})?$/)
+  amount!: string;
+  @IsString() @IsNotEmpty() @MaxLength(180) fundName!: string;
+  @IsString() @IsNotEmpty() @MaxLength(120) reference!: string;
+  @IsOptional() @IsBoolean() isPublished?: boolean;
+}
+
+@Injectable()
+export class FinancialReportService {
+  constructor(
+    @InjectRepository(FinancialEntry)
+    private readonly repo: Repository<FinancialEntry>,
+  ) {}
+
+  findPublic(): Promise<FinancialEntry[]> {
+    return this.repo.find({
+      where: { isPublished: true },
+      order: { date: 'DESC', createdAt: 'DESC' },
+    });
+  }
+
+  findAllAdmin(): Promise<FinancialEntry[]> {
+    return this.repo.find({ order: { date: 'DESC', createdAt: 'DESC' } });
+  }
+
+  create(dto: UpsertFinancialEntryDto): Promise<FinancialEntry> {
+    const entity = this.repo.create({
+      date: dto.date.trim(),
+      type: dto.type,
+      category: dto.category.trim(),
+      title: dto.title.trim(),
+      amount: dto.amount,
+      fundName: dto.fundName.trim(),
+      reference: dto.reference.trim(),
+      isPublished: dto.isPublished ?? true,
+    });
+    return this.repo.save(entity);
+  }
+
+  async update(id: string, dto: Partial<UpsertFinancialEntryDto>): Promise<FinancialEntry> {
+    const existing = await this.repo.findOne({ where: { id } });
+    if (!existing) throw new NotFoundException('Financial entry not found');
+    Object.assign(existing, dto);
+    return this.repo.save(existing);
+  }
+
+  async remove(id: string): Promise<void> {
+    const existing = await this.repo.findOne({ where: { id } });
+    if (!existing) throw new NotFoundException('Financial entry not found');
+    await this.repo.remove(existing);
+  }
+}
+
+@ApiTags('Public - Financial Reports')
+@Controller('public/financial-reports')
+export class PublicFinancialReportController {
+  constructor(private readonly service: FinancialReportService) {}
+
+  @Get()
+  async list() {
+    return {
+      message: 'Financial reports retrieved successfully',
+      data: await this.service.findPublic(),
+    };
+  }
+}
+
+@ApiTags('Admin - Financial Reports')
+@ApiCookieAuth()
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(AdminRole.SUPER_ADMIN)
+@Controller('admin/financial-reports')
+export class AdminFinancialReportController {
+  constructor(private readonly service: FinancialReportService) {}
+
+  @Get()
+  async list() {
+    return {
+      message: 'Financial reports retrieved successfully',
+      data: await this.service.findAllAdmin(),
+    };
+  }
+
+  @Post()
+  async create(@Body() dto: UpsertFinancialEntryDto) {
+    return {
+      message: 'Financial entry created successfully',
+      data: await this.service.create(dto),
+    };
+  }
+
+  @Patch(':id')
+  async update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: Partial<UpsertFinancialEntryDto>) {
+    return {
+      message: 'Financial entry updated successfully',
+      data: await this.service.update(id, dto),
+    };
+  }
+
+  @Delete(':id')
+  async remove(@Param('id', ParseUUIDPipe) id: string) {
+    await this.service.remove(id);
+    return { message: 'Financial entry deleted successfully', data: null };
+  }
+}
+
+@Module({
+  imports: [TypeOrmModule.forFeature([FinancialEntry])],
+  controllers: [PublicFinancialReportController, AdminFinancialReportController],
+  providers: [FinancialReportService],
+})
+export class FinancialReportModule {}

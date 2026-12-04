@@ -1,0 +1,40 @@
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
+
+@Entity({ name: 'donors' })
+export class Donor {
+  @PrimaryGeneratedColumn('uuid')
+  id!: string;
+
+  @Column({ type: 'varchar', length: 180 })
+  name!: string;
+
+  @Column({ type: 'varchar', length: 120, default: 'নিয়মিত দাতা' })
+  tier!: string;
+
+  @Column({ name: 'contribution_type', type: 'varchar', length: 160 })
+  contributionType!: string;
+
+  @Column({ type: 'varchar', length: 160, default: 'রৌমারী, কুড়িগ্রাম' })
+  location!: string;
+
+  @Column({ name: 'since_year', type: 'varchar', length: 20, default: '২০২৪' })
+  sinceYear!: string;
+
+  @Column({ name: 'display_order', type: 'integer', default: 0 })
+  displayOrder!: number;
+
+  @Column({ name: 'is_published', type: 'boolean', default: true })
+  isPublished!: boolean;
+
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  createdAt!: Date;
+
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  updatedAt!: Date;
+}

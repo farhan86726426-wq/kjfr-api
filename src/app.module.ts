@@ -9,6 +9,7 @@ import { AuditLogModule } from './audit-log/audit-log.module';
 import { AuthModule } from './auth/auth.module';
 import { CsrfGuard } from './auth/guards/csrf.guard';
 import { BeneficiaryStoryModule } from './beneficiary-story/beneficiary-story.module';
+import { CommitteeModule } from './committee/committee.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { RequestIdInterceptor } from './common/interceptors/request-id.interceptor';
 import { ResponseTransformInterceptor } from './common/interceptors/response-transform.interceptor';
@@ -18,9 +19,14 @@ import { DashboardModule } from './dashboard/dashboard.module';
 import { DatabaseModule } from './database/database.module';
 import { DonationFundModule } from './donation-fund/donation-fund.module';
 import { DonationModule } from './donation/donation.module';
+import { DonorModule } from './donor/donor.module';
+import { FinancialReportModule } from './financial-report/financial-report.module';
+import { GalleryModule } from './gallery/gallery.module';
 import { HealthModule } from './health/health.module';
 import { HeroModule } from './hero/hero.module';
+import { NoticeModule } from './notice/notice.module';
 import { PaymentMethodModule } from './payment-method/payment-method.module';
+import { QardApplicationModule } from './qard-application/qard-application.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { UploadModule } from './upload/upload.module';
 
@@ -56,6 +62,12 @@ import { UploadModule } from './upload/upload.module';
     BeneficiaryStoryModule,
     ActivityModule,
     AdvisorModule,
+    NoticeModule,
+    GalleryModule,
+    CommitteeModule,
+    DonorModule,
+    FinancialReportModule,
+    QardApplicationModule,
     UploadModule,
     DashboardModule,
     HealthModule,

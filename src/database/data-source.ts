@@ -6,10 +6,16 @@ import { Advisor } from '../advisor/entities/advisor.entity';
 import { AuditLog } from '../audit-log/entities/audit-log.entity';
 import { RefreshSession } from '../auth/entities/refresh-session.entity';
 import { BeneficiaryStory } from '../beneficiary-story/entities/beneficiary-story.entity';
+import { CommitteeMember } from '../committee/entities/committee-member.entity';
 import { DonationFund } from '../donation-fund/entities/donation-fund.entity';
 import { Donation } from '../donation/entities/donation.entity';
+import { Donor } from '../donor/entities/donor.entity';
+import { FinancialEntry } from '../financial-report/entities/financial-entry.entity';
+import { GalleryItem } from '../gallery/entities/gallery-item.entity';
 import { HeroContent } from '../hero/entities/hero-content.entity';
+import { Notice } from '../notice/entities/notice.entity';
 import { PaymentMethod } from '../payment-method/entities/payment-method.entity';
+import { QardApplication } from '../qard-application/entities/qard-application.entity';
 
 dotenv.config();
 
@@ -31,6 +37,12 @@ export default new DataSource({
     Activity,
     Advisor,
     AuditLog,
+    Notice,
+    GalleryItem,
+    CommitteeMember,
+    Donor,
+    FinancialEntry,
+    QardApplication,
   ],
   migrations: ['src/database/migrations/*{.ts,.js}'],
   synchronize: false,

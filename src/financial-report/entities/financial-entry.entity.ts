@@ -1,0 +1,43 @@
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
+
+@Entity({ name: 'financial_entries' })
+export class FinancialEntry {
+  @PrimaryGeneratedColumn('uuid')
+  id!: string;
+
+  @Column({ type: 'varchar', length: 40 })
+  date!: string;
+
+  @Column({ type: 'varchar', length: 20 })
+  type!: 'income' | 'expense';
+
+  @Column({ type: 'varchar', length: 140 })
+  category!: string;
+
+  @Column({ type: 'varchar', length: 240 })
+  title!: string;
+
+  @Column({ type: 'numeric', precision: 14, scale: 2 })
+  amount!: string;
+
+  @Column({ name: 'fund_name', type: 'varchar', length: 180 })
+  fundName!: string;
+
+  @Column({ type: 'varchar', length: 120 })
+  reference!: string;
+
+  @Column({ name: 'is_published', type: 'boolean', default: true })
+  isPublished!: boolean;
+
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  createdAt!: Date;
+
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  updatedAt!: Date;
+}
