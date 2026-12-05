@@ -14,7 +14,6 @@ import { Donor } from '../donor/entities/donor.entity';
 import { FinancialEntry } from '../financial-report/entities/financial-entry.entity';
 import { GalleryItem } from '../gallery/entities/gallery-item.entity';
 import { HeroContent } from '../hero/entities/hero-content.entity';
-import { HomepageContentEntity } from '../homepage-content/entities/homepage-content.entity';
 import { Notice } from '../notice/entities/notice.entity';
 import { PaymentMethod } from '../payment-method/entities/payment-method.entity';
 import { PartnerOrganization } from '../partner-organization/entities/partner-organization.entity';
@@ -37,7 +36,6 @@ export const ALL_ENTITIES = [
   Donor,
   FinancialEntry,
   QardApplication,
-  HomepageContentEntity,
   PartnerOrganization,
 ];
 

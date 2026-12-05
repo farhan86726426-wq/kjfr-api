@@ -15,7 +15,17 @@ import {
 import { ApiBearerAuth, ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { InjectRepository, TypeOrmModule } from '@nestjs/typeorm';
 import { Type } from 'class-transformer';
-import { IsBoolean, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsDateString,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { Repository } from 'typeorm';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -27,6 +37,13 @@ export class UpsertDonorDto {
   @IsString() @IsNotEmpty() @MaxLength(180) name!: string;
   @IsOptional() @IsString() @MaxLength(120) tier?: string;
   @IsString() @IsNotEmpty() @MaxLength(160) contributionType!: string;
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{1,12}(?:\.\d{1,2})?$/)
+  contributionAmount?: string | null;
+  @IsOptional() @IsString() @MaxLength(80) paymentMethod?: string | null;
+  @IsOptional() @IsString() @MaxLength(120) transactionId?: string | null;
+  @IsOptional() @IsDateString({ strict: true }) contributionDate?: string | null;
   @IsOptional() @IsString() @MaxLength(160) location?: string;
   @IsOptional() @IsString() @MaxLength(20) sinceYear?: string;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) displayOrder?: number;
@@ -56,6 +73,10 @@ export class DonorService {
       name: dto.name.trim(),
       tier: dto.tier?.trim() || 'নিয়মিত দাতা',
       contributionType: dto.contributionType.trim(),
+      contributionAmount: dto.contributionAmount?.trim() || null,
+      paymentMethod: dto.paymentMethod?.trim() || null,
+      transactionId: dto.transactionId?.trim() || null,
+      contributionDate: dto.contributionDate || null,
       location: dto.location?.trim() || 'রৌমারী, কুড়িগ্রাম',
       sinceYear: dto.sinceYear?.trim() || '২০২৪',
       displayOrder: dto.displayOrder ?? 0,

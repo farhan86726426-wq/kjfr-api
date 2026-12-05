@@ -20,6 +20,24 @@ export class Donor {
   @Column({ name: 'contribution_type', type: 'varchar', length: 160 })
   contributionType!: string;
 
+  @Column({
+    name: 'contribution_amount',
+    type: 'numeric',
+    precision: 14,
+    scale: 2,
+    nullable: true,
+  })
+  contributionAmount!: string | null;
+
+  @Column({ name: 'payment_method', type: 'varchar', length: 80, nullable: true })
+  paymentMethod!: string | null;
+
+  @Column({ name: 'transaction_id', type: 'varchar', length: 120, nullable: true })
+  transactionId!: string | null;
+
+  @Column({ name: 'contribution_date', type: 'date', nullable: true })
+  contributionDate!: string | null;
+
   @Column({ type: 'varchar', length: 160, default: 'রৌমারী, কুড়িগ্রাম' })
   location!: string;
 

@@ -1,21 +1,11 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class AddHomepageContentAndPartners1772500000000
+export class AddPartnerOrganizations1772500000000
   implements MigrationInterface
 {
-  name = 'AddHomepageContentAndPartners1772500000000';
+  name = 'AddPartnerOrganizations1772500000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`
-      CREATE TABLE IF NOT EXISTS "homepage_content" (
-        "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-        "singleton_key" varchar(40) NOT NULL UNIQUE DEFAULT 'homepage',
-        "content" jsonb NOT NULL,
-        "created_at" timestamptz NOT NULL DEFAULT now(),
-        "updated_at" timestamptz NOT NULL DEFAULT now()
-      );
-    `);
-
     await queryRunner.query(`
       CREATE TABLE IF NOT EXISTS "partner_organizations" (
         "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -33,6 +23,5 @@ export class AddHomepageContentAndPartners1772500000000
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`DROP TABLE IF EXISTS "partner_organizations";`);
-    await queryRunner.query(`DROP TABLE IF EXISTS "homepage_content";`);
   }
 }
