@@ -24,8 +24,10 @@ import { FinancialReportModule } from './financial-report/financial-report.modul
 import { GalleryModule } from './gallery/gallery.module';
 import { HealthModule } from './health/health.module';
 import { HeroModule } from './hero/hero.module';
+import { HomepageContentModule } from './homepage-content/homepage-content.module';
 import { NoticeModule } from './notice/notice.module';
 import { PaymentMethodModule } from './payment-method/payment-method.module';
+import { PartnerOrganizationModule } from './partner-organization/partner-organization.module';
 import { QardApplicationModule } from './qard-application/qard-application.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { UploadModule } from './upload/upload.module';
@@ -56,6 +58,8 @@ import { UploadModule } from './upload/upload.module';
     AuthModule,
     RealtimeModule,
     HeroModule,
+    HomepageContentModule,
+    PartnerOrganizationModule,
     DonationFundModule,
     PaymentMethodModule,
     DonationModule,
