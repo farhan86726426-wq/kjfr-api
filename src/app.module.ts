@@ -21,6 +21,7 @@ import { DonationFundModule } from './donation-fund/donation-fund.module';
 import { DonationModule } from './donation/donation.module';
 import { DonorModule } from './donor/donor.module';
 import { FinancialReportModule } from './financial-report/financial-report.module';
+import { FounderModule } from './founder/founder.module';
 import { GalleryModule } from './gallery/gallery.module';
 import { HealthModule } from './health/health.module';
 import { HeroModule } from './hero/hero.module';
@@ -70,6 +71,7 @@ import { UploadModule } from './upload/upload.module';
     CommitteeModule,
     DonorModule,
     FinancialReportModule,
+    FounderModule,
     QardApplicationModule,
     SiteContentModule,
     UploadModule,

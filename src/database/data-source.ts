@@ -11,6 +11,7 @@ import { DonationFund } from '../donation-fund/entities/donation-fund.entity';
 import { Donation } from '../donation/entities/donation.entity';
 import { Donor } from '../donor/entities/donor.entity';
 import { FinancialEntry } from '../financial-report/entities/financial-entry.entity';
+import { FounderProfile } from '../founder/entities/founder-profile.entity';
 import { GalleryItem } from '../gallery/entities/gallery-item.entity';
 import { HeroContent } from '../hero/entities/hero-content.entity';
 import { Notice } from '../notice/entities/notice.entity';
@@ -53,6 +54,7 @@ export default new DataSource({
     SiteSettings,
     SiteContentItem,
     ContactMessage,
+    FounderProfile,
   ],
   migrations: ['src/database/migrations/*{.ts,.js}'],
   synchronize: false,
