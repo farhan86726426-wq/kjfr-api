@@ -17,6 +17,11 @@ import { Notice } from '../notice/entities/notice.entity';
 import { PaymentMethod } from '../payment-method/entities/payment-method.entity';
 import { PartnerOrganization } from '../partner-organization/entities/partner-organization.entity';
 import { QardApplication } from '../qard-application/entities/qard-application.entity';
+import {
+  ContactMessage,
+  SiteContentItem,
+  SiteSettings,
+} from '../site-content/entities/site-content.entity';
 
 dotenv.config();
 
@@ -45,6 +50,9 @@ export default new DataSource({
     FinancialEntry,
     QardApplication,
     PartnerOrganization,
+    SiteSettings,
+    SiteContentItem,
+    ContactMessage,
   ],
   migrations: ['src/database/migrations/*{.ts,.js}'],
   synchronize: false,

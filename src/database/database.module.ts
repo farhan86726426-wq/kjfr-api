@@ -18,6 +18,11 @@ import { Notice } from '../notice/entities/notice.entity';
 import { PaymentMethod } from '../payment-method/entities/payment-method.entity';
 import { PartnerOrganization } from '../partner-organization/entities/partner-organization.entity';
 import { QardApplication } from '../qard-application/entities/qard-application.entity';
+import {
+  ContactMessage,
+  SiteContentItem,
+  SiteSettings,
+} from '../site-content/entities/site-content.entity';
 
 export const ALL_ENTITIES = [
   AdminUser,
@@ -37,6 +42,9 @@ export const ALL_ENTITIES = [
   FinancialEntry,
   QardApplication,
   PartnerOrganization,
+  SiteSettings,
+  SiteContentItem,
+  ContactMessage,
 ];
 
 @Module({
