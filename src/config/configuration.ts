@@ -54,15 +54,17 @@ export default (): AppConfiguration => {
   const adminFrontendUrl = normalizeOrigin(
     process.env.ADMIN_FRONTEND_URL || '',
   );
-  const defaultProductionOrigins =
-    nodeEnv === 'production' ? ['https://kjfr.vercel.app'] : [];
+  const isHostedProd =
+    nodeEnv === 'production' ||
+    process.env.RENDER === 'true' ||
+    frontendUrl.startsWith('https://');
   const origins = Array.from(
     new Set(
       [
         ...corsRaw.split(',').map(normalizeOrigin),
         frontendUrl,
         adminFrontendUrl,
-        ...defaultProductionOrigins,
+        'https://kjfr.vercel.app',
       ].filter(Boolean),
     ),
   );
@@ -92,12 +94,9 @@ export default (): AppConfiguration => {
     },
     cookie: {
       secret: process.env.COOKIE_SECRET!,
-      secure:
-        nodeEnv === 'production'
-          ? true
-          : process.env.COOKIE_SECURE === 'true',
+      secure: isHostedProd ? true : process.env.COOKIE_SECURE === 'true',
       sameSite: (process.env.COOKIE_SAME_SITE ||
-        (nodeEnv === 'production' ? 'none' : 'lax')) as
+        (isHostedProd ? 'none' : 'lax')) as
         | 'strict'
         | 'lax'
         | 'none',
