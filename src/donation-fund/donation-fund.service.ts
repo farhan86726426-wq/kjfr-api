@@ -356,7 +356,7 @@ export class DonationFundService {
       throw new NotFoundException('Donation fund not found');
     }
 
-    await this.fundRepo.softDelete({ id });
+    await this.fundRepo.delete({ id });
 
     await this.auditLogService.record({
       adminUserId: adminId,

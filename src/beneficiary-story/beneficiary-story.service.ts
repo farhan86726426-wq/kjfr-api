@@ -345,7 +345,7 @@ export class BeneficiaryStoryService {
       throw new NotFoundException('Beneficiary story not found');
     }
 
-    await this.storyRepo.softDelete({ id });
+    await this.storyRepo.delete({ id });
 
     await this.auditLogService.record({
       adminUserId: adminId,

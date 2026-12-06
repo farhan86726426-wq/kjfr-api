@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -137,6 +138,20 @@ export class AdminDonationController {
     return {
       message: `Donation ${dto.status.toLowerCase()} successfully`,
       data,
+    };
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Permanently delete a donation record' })
+  async remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentAdmin() admin: AuthenticatedAdminContext,
+    @RequestMeta() meta: RequestMetadata,
+  ) {
+    await this.donationService.remove(id, admin.id, meta);
+    return {
+      message: 'Donation deleted permanently',
+      data: null,
     };
   }
 }

@@ -338,7 +338,7 @@ export class ActivityService {
       throw new NotFoundException('Activity not found');
     }
 
-    await this.activityRepo.softDelete({ id });
+    await this.activityRepo.delete({ id });
 
     await this.auditLogService.record({
       adminUserId: adminId,

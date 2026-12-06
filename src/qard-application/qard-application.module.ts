@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Injectable,
   Module,
@@ -93,6 +94,12 @@ export class QardApplicationService {
     }
     return this.repo.save(existing);
   }
+
+  async remove(id: string): Promise<void> {
+    const existing = await this.repo.findOne({ where: { id } });
+    if (!existing) throw new NotFoundException('Qard application not found');
+    await this.repo.remove(existing);
+  }
 }
 
 @ApiTags('Public - Qard Applications')
@@ -142,6 +149,15 @@ export class AdminQardApplicationController {
     return {
       message: 'Qard application status updated successfully',
       data: await this.service.updateStatus(id, dto),
+    };
+  }
+
+  @Delete(':id')
+  async remove(@Param('id', ParseUUIDPipe) id: string) {
+    await this.service.remove(id);
+    return {
+      message: 'Qard application deleted permanently',
+      data: null,
     };
   }
 }

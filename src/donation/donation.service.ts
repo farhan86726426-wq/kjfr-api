@@ -385,6 +385,52 @@ export class DonationService {
     return this.toAdminDto(updated);
   }
 
+  async remove(
+    id: string,
+    adminId: string,
+    meta: RequestMetadata,
+  ): Promise<void> {
+    const existing = await this.dataSource.transaction(async (manager) => {
+      const repo = manager.getRepository(Donation);
+      const donation = await repo.findOne({ where: { id } });
+      if (!donation) {
+        throw new NotFoundException('Donation not found');
+      }
+
+      const entryRepo = manager.getRepository(FinancialEntry);
+      const refCode = `DON-${donation.id.slice(0, 8).toUpperCase()}`;
+      await entryRepo.delete({ reference: refCode });
+      await repo.delete({ id });
+      return donation;
+    });
+
+    await this.auditLogService.record({
+      adminUserId: adminId,
+      action: 'DONATION_DELETED',
+      resourceType: 'Donation',
+      resourceId: id,
+      status: 'SUCCESS',
+      httpMethod: meta.httpMethod,
+      endpoint: meta.endpoint,
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+      requestId: meta.requestId,
+      metadata: {
+        fundId: existing.fundId,
+        amount: formatMoney(existing.amount),
+      },
+    });
+
+    this.realtimeGateway.emitAdminDonationStatusChanged({
+      id,
+      status: existing.status,
+      reviewedAt: existing.reviewedAt,
+    });
+    this.realtimeGateway.emitPublicContentUpdated('donation-funds', {
+      id: existing.fundId,
+    });
+  }
+
   async getStatistics() {
     const [
       totalSubmitted,

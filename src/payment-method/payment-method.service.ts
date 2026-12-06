@@ -200,7 +200,7 @@ export class PaymentMethodService {
       throw new NotFoundException('Payment method not found');
     }
 
-    await this.paymentMethodRepo.softDelete({ id });
+    await this.paymentMethodRepo.delete({ id });
 
     await this.auditLogService.record({
       adminUserId: adminId,

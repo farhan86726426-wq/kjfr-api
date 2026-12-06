@@ -295,7 +295,7 @@ export class AdvisorService {
       throw new NotFoundException('Advisor not found');
     }
 
-    await this.advisorRepo.softDelete({ id });
+    await this.advisorRepo.delete({ id });
 
     await this.auditLogService.record({
       adminUserId: adminId,
