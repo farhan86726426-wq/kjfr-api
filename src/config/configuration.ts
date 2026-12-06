@@ -93,7 +93,8 @@ export default (): AppConfiguration => {
         nodeEnv === 'production'
           ? true
           : process.env.COOKIE_SECURE === 'true',
-      sameSite: (process.env.COOKIE_SAME_SITE || 'lax') as
+      sameSite: (process.env.COOKIE_SAME_SITE ||
+        (nodeEnv === 'production' ? 'none' : 'lax')) as
         | 'strict'
         | 'lax'
         | 'none',

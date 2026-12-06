@@ -108,6 +108,7 @@ export class AuthService {
     return {
       admin: this.adminService.toProfileDto(admin),
       csrfToken,
+      accessToken,
       accessTokenExpiresIn: this.configService.getOrThrow<string>(
         'jwt.accessExpiresIn',
       ),
@@ -294,6 +295,7 @@ export class AuthService {
     return {
       admin: this.adminService.toProfileDto(admin),
       csrfToken,
+      accessToken,
       accessTokenExpiresIn: this.configService.getOrThrow<string>(
         'jwt.accessExpiresIn',
       ),

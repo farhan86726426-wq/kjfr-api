@@ -23,6 +23,9 @@ export class AuthResponseDto {
   @ApiProperty({ description: 'CSRF token to send in x-csrf-token header for state-changing requests' })
   csrfToken!: string;
 
+  @ApiProperty({ description: 'JWT access token for Bearer authentication' })
+  accessToken!: string;
+
   @ApiProperty({ example: '15m' })
   accessTokenExpiresIn!: string;
 }
