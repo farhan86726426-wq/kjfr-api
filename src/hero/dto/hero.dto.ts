@@ -1,5 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsOptional, IsString, MaxLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { IsSafeUrl } from '../../common/validators/is-safe-url.validator';
 
 export class UpsertHeroDto {
@@ -31,6 +40,44 @@ export class UpsertHeroDto {
   @IsSafeUrl({ allowRelative: true })
   @MaxLength(1024)
   imageUrl?: string | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsSafeUrl({ allowRelative: true })
+  @MaxLength(1024)
+  mobileImageUrl?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(100)
+  @Max(4000)
+  desktopWidthPx?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(100)
+  @Max(2500)
+  desktopHeightPx?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(100)
+  @Max(2000)
+  mobileWidthPx?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(100)
+  @Max(2500)
+  mobileHeightPx?: number | null;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -85,6 +132,21 @@ export class PublicHeroResponseDto {
 
   @ApiPropertyOptional({ nullable: true })
   imageUrl!: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  mobileImageUrl!: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  desktopWidthPx!: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  desktopHeightPx!: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  mobileWidthPx!: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  mobileHeightPx!: number | null;
 
   @ApiPropertyOptional({ nullable: true })
   primaryButtonText!: string | null;

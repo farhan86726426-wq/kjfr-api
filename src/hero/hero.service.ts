@@ -42,6 +42,11 @@ export class HeroService {
       subtitle: hero.subtitle,
       description: hero.description,
       imageUrl: hero.imageUrl,
+      mobileImageUrl: hero.mobileImageUrl,
+      desktopWidthPx: hero.desktopWidthPx,
+      desktopHeightPx: hero.desktopHeightPx,
+      mobileWidthPx: hero.mobileWidthPx,
+      mobileHeightPx: hero.mobileHeightPx,
       primaryButtonText: hero.primaryButtonText,
       primaryButtonUrl: hero.primaryButtonUrl,
       secondaryButtonText: hero.secondaryButtonText,
@@ -79,6 +84,11 @@ export class HeroService {
         subtitle: dto.subtitle ?? null,
         description: dto.description ?? null,
         imageUrl: dto.imageUrl ?? null,
+        mobileImageUrl: dto.mobileImageUrl ?? null,
+        desktopWidthPx: dto.desktopWidthPx ?? null,
+        desktopHeightPx: dto.desktopHeightPx ?? null,
+        mobileWidthPx: dto.mobileWidthPx ?? null,
+        mobileHeightPx: dto.mobileHeightPx ?? null,
         primaryButtonText: dto.primaryButtonText ?? null,
         primaryButtonUrl: dto.primaryButtonUrl ?? null,
         secondaryButtonText: dto.secondaryButtonText ?? null,
@@ -92,6 +102,16 @@ export class HeroService {
       if (dto.subtitle !== undefined) hero.subtitle = dto.subtitle;
       if (dto.description !== undefined) hero.description = dto.description;
       if (dto.imageUrl !== undefined) hero.imageUrl = dto.imageUrl;
+      if (dto.mobileImageUrl !== undefined)
+        hero.mobileImageUrl = dto.mobileImageUrl;
+      if (dto.desktopWidthPx !== undefined)
+        hero.desktopWidthPx = dto.desktopWidthPx;
+      if (dto.desktopHeightPx !== undefined)
+        hero.desktopHeightPx = dto.desktopHeightPx;
+      if (dto.mobileWidthPx !== undefined)
+        hero.mobileWidthPx = dto.mobileWidthPx;
+      if (dto.mobileHeightPx !== undefined)
+        hero.mobileHeightPx = dto.mobileHeightPx;
       if (dto.primaryButtonText !== undefined)
         hero.primaryButtonText = dto.primaryButtonText;
       if (dto.primaryButtonUrl !== undefined)
@@ -140,6 +160,11 @@ export class HeroService {
       subtitle: hero.subtitle,
       description: hero.description,
       imageUrl: hero.imageUrl,
+      mobileImageUrl: hero.mobileImageUrl,
+      desktopWidthPx: hero.desktopWidthPx,
+      desktopHeightPx: hero.desktopHeightPx,
+      mobileWidthPx: hero.mobileWidthPx,
+      mobileHeightPx: hero.mobileHeightPx,
       primaryButtonText: hero.primaryButtonText,
       primaryButtonUrl: hero.primaryButtonUrl,
       secondaryButtonText: hero.secondaryButtonText,

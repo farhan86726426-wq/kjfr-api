@@ -36,6 +36,26 @@ export class HeroContent {
   imageUrl!: string | null;
 
   @Column({
+    name: 'mobile_image_url',
+    type: 'varchar',
+    length: 1024,
+    nullable: true,
+  })
+  mobileImageUrl!: string | null;
+
+  @Column({ name: 'desktop_width_px', type: 'int', nullable: true })
+  desktopWidthPx!: number | null;
+
+  @Column({ name: 'desktop_height_px', type: 'int', nullable: true })
+  desktopHeightPx!: number | null;
+
+  @Column({ name: 'mobile_width_px', type: 'int', nullable: true })
+  mobileWidthPx!: number | null;
+
+  @Column({ name: 'mobile_height_px', type: 'int', nullable: true })
+  mobileHeightPx!: number | null;
+
+  @Column({
     name: 'primary_button_text',
     type: 'varchar',
     length: 120,
