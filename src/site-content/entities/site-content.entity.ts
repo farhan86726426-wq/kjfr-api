@@ -23,6 +23,15 @@ export class SiteSettings {
   @Column({ name: 'about_purpose', type: 'text', nullable: true })
   aboutPurpose!: string | null;
 
+  @Column({ name: 'about_image_1_url', type: 'varchar', length: 1024, nullable: true })
+  aboutImage1Url!: string | null;
+
+  @Column({ name: 'about_image_2_url', type: 'varchar', length: 1024, nullable: true })
+  aboutImage2Url!: string | null;
+
+  @Column({ name: 'about_image_3_url', type: 'varchar', length: 1024, nullable: true })
+  aboutImage3Url!: string | null;
+
   @Column({ name: 'mission_text', type: 'text', nullable: true })
   missionText!: string | null;
 

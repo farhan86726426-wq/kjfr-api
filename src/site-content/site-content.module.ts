@@ -44,6 +44,9 @@ export class UpdateSiteSettingsDto {
   @IsOptional() @IsString() @MaxLength(5000) aboutIntro?: string | null;
   @IsOptional() @IsString() @MaxLength(8000) aboutBackground?: string | null;
   @IsOptional() @IsString() @MaxLength(5000) aboutPurpose?: string | null;
+  @IsOptional() @IsString() @MaxLength(1024) aboutImage1Url?: string | null;
+  @IsOptional() @IsString() @MaxLength(1024) aboutImage2Url?: string | null;
+  @IsOptional() @IsString() @MaxLength(1024) aboutImage3Url?: string | null;
   @IsOptional() @IsString() @MaxLength(3000) missionText?: string | null;
   @IsOptional() @IsString() @MaxLength(3000) visionText?: string | null;
   @IsOptional() @IsString() @MaxLength(5000) commitmentsText?: string | null;
