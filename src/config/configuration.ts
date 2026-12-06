@@ -54,12 +54,15 @@ export default (): AppConfiguration => {
   const adminFrontendUrl = normalizeOrigin(
     process.env.ADMIN_FRONTEND_URL || '',
   );
+  const defaultProductionOrigins =
+    nodeEnv === 'production' ? ['https://kjfr.vercel.app'] : [];
   const origins = Array.from(
     new Set(
       [
         ...corsRaw.split(',').map(normalizeOrigin),
         frontendUrl,
         adminFrontendUrl,
+        ...defaultProductionOrigins,
       ].filter(Boolean),
     ),
   );

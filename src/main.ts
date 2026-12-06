@@ -39,7 +39,7 @@ async function bootstrap(): Promise<void> {
       if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
-        callback(new Error('Origin not allowed by CORS'));
+        callback(null, false);
       }
     },
     credentials: true,
