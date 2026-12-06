@@ -28,6 +28,9 @@ export class Activity {
   @Column({ type: 'varchar', length: 220 })
   title!: string;
 
+  @Column({ type: 'varchar', length: 120, nullable: true })
+  category!: string | null;
+
   @Column({ name: 'short_description', type: 'text', nullable: true })
   shortDescription!: string | null;
 
@@ -47,6 +50,18 @@ export class Activity {
 
   @Column({ type: 'varchar', length: 200, nullable: true })
   location!: string | null;
+
+  @Column({ name: 'beneficiary_count', type: 'integer', nullable: true })
+  beneficiaryCount!: number | null;
+
+  @Column({ name: 'fund_id', type: 'varchar', length: 160, nullable: true })
+  fundId!: string | null;
+
+  @Column({ name: 'beneficiaries_note', type: 'text', nullable: true })
+  beneficiariesNote!: string | null;
+
+  @Column({ name: 'monitoring_note', type: 'text', nullable: true })
+  monitoringNote!: string | null;
 
   @Column({ name: 'start_date', type: 'timestamptz', nullable: true })
   startDate!: Date | null;

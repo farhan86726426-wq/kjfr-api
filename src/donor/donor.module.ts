@@ -44,6 +44,7 @@ export class UpsertDonorDto {
   @IsOptional() @IsString() @MaxLength(80) paymentMethod?: string | null;
   @IsOptional() @IsString() @MaxLength(120) transactionId?: string | null;
   @IsOptional() @IsDateString({ strict: true }) contributionDate?: string | null;
+  @IsOptional() @IsString() @MaxLength(1024) imageUrl?: string | null;
   @IsOptional() @IsString() @MaxLength(160) location?: string;
   @IsOptional() @IsString() @MaxLength(20) sinceYear?: string;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) displayOrder?: number;
@@ -77,8 +78,9 @@ export class DonorService {
       paymentMethod: dto.paymentMethod?.trim() || null,
       transactionId: dto.transactionId?.trim() || null,
       contributionDate: dto.contributionDate || null,
-      location: dto.location?.trim() || 'রৌমারী, কুড়িগ্রাম',
-      sinceYear: dto.sinceYear?.trim() || '২০২৪',
+      imageUrl: dto.imageUrl?.trim() || null,
+      location: dto.location?.trim() || "",
+      sinceYear: dto.sinceYear?.trim() ||"",
       displayOrder: dto.displayOrder ?? 0,
       isPublished: dto.isPublished ?? true,
     });

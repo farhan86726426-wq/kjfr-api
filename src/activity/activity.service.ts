@@ -189,11 +189,16 @@ export class ActivityService {
     const activity = this.activityRepo.create({
       slug,
       title: dto.title.trim(),
+      category: dto.category?.trim() || null,
       shortDescription: dto.shortDescription ?? null,
       description: dto.description,
       coverImageUrl: dto.coverImageUrl ?? null,
       additionalImages: dto.additionalImages ?? [],
       location: dto.location ?? null,
+      beneficiaryCount: dto.beneficiaryCount ?? null,
+      fundId: dto.fundId?.trim() || null,
+      beneficiariesNote: dto.beneficiariesNote?.trim() || null,
+      monitoringNote: dto.monitoringNote?.trim() || null,
       startDate,
       endDate,
       status: dto.status ?? ActivityStatus.ONGOING,
@@ -250,6 +255,8 @@ export class ActivityService {
     }
 
     if (dto.title !== undefined) activity.title = dto.title.trim();
+    if (dto.category !== undefined)
+      activity.category = dto.category?.trim() || null;
     if (dto.shortDescription !== undefined)
       activity.shortDescription = dto.shortDescription;
     if (dto.description !== undefined) activity.description = dto.description;
@@ -258,6 +265,14 @@ export class ActivityService {
     if (dto.additionalImages !== undefined)
       activity.additionalImages = dto.additionalImages;
     if (dto.location !== undefined) activity.location = dto.location;
+    if (dto.beneficiaryCount !== undefined)
+      activity.beneficiaryCount = dto.beneficiaryCount;
+    if (dto.fundId !== undefined)
+      activity.fundId = dto.fundId?.trim() || null;
+    if (dto.beneficiariesNote !== undefined)
+      activity.beneficiariesNote = dto.beneficiariesNote?.trim() || null;
+    if (dto.monitoringNote !== undefined)
+      activity.monitoringNote = dto.monitoringNote?.trim() || null;
     if (dto.startDate !== undefined)
       activity.startDate = dto.startDate ? new Date(dto.startDate) : null;
     if (dto.endDate !== undefined)
@@ -349,11 +364,16 @@ export class ActivityService {
       id: a.id,
       slug: a.slug,
       title: a.title,
+      category: a.category,
       shortDescription: a.shortDescription,
       description: a.description,
       coverImageUrl: a.coverImageUrl,
       additionalImages: a.additionalImages || [],
       location: a.location,
+      beneficiaryCount: a.beneficiaryCount,
+      fundId: a.fundId,
+      beneficiariesNote: a.beneficiariesNote,
+      monitoringNote: a.monitoringNote,
       startDate: a.startDate,
       endDate: a.endDate,
       status: a.status,

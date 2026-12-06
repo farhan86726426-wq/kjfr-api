@@ -38,6 +38,9 @@ export class Donor {
   @Column({ name: 'contribution_date', type: 'date', nullable: true })
   contributionDate!: string | null;
 
+  @Column({ name: 'image_url', type: 'varchar', length: 1024, nullable: true })
+  imageUrl!: string | null;
+
   @Column({ type: 'varchar', length: 160, default: 'রৌমারী, কুড়িগ্রাম' })
   location!: string;
 

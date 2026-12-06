@@ -25,6 +25,12 @@ export class CreateActivityDto {
   @MaxLength(220)
   title!: string;
 
+  @ApiPropertyOptional({ example: 'নিয়মিত কার্যক্রম' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  category?: string | null;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -66,6 +72,31 @@ export class CreateActivityDto {
   @MaxLength(200)
   location?: string | null;
 
+  @ApiPropertyOptional({ example: 120 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  beneficiaryCount?: number | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  fundId?: string | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  beneficiariesNote?: string | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  monitoringNote?: string | null;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsDateString()
@@ -101,6 +132,12 @@ export class UpdateActivityDto {
   @IsNotEmpty()
   @MaxLength(220)
   title?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  category?: string | null;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -143,6 +180,31 @@ export class UpdateActivityDto {
   @IsString()
   @MaxLength(200)
   location?: string | null;
+
+  @ApiPropertyOptional({ example: 120 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  beneficiaryCount?: number | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  fundId?: string | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  beneficiariesNote?: string | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  monitoringNote?: string | null;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -235,6 +297,9 @@ export class PublicActivityResponseDto {
   title!: string;
 
   @ApiPropertyOptional({ nullable: true })
+  category!: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
   shortDescription!: string | null;
 
   @ApiProperty()
@@ -248,6 +313,18 @@ export class PublicActivityResponseDto {
 
   @ApiPropertyOptional({ nullable: true })
   location!: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  beneficiaryCount!: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  fundId!: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  beneficiariesNote!: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  monitoringNote!: string | null;
 
   @ApiPropertyOptional({ nullable: true })
   startDate!: Date | null;

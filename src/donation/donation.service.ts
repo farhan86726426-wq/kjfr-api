@@ -11,12 +11,15 @@ import { RequestMetadata } from '../common/decorators/request-meta.decorator';
 import { buildPaginationMeta } from '../common/dto/api-response.dto';
 import { formatMoney, isPositiveMoney } from '../common/utils/decimal.util';
 import { DonationFund } from '../donation-fund/entities/donation-fund.entity';
+import { FinancialEntry } from '../financial-report/entities/financial-entry.entity';
 import { PaymentMethod } from '../payment-method/entities/payment-method.entity';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 import {
   AdminDonationQueryDto,
   AdminDonationResponseDto,
+  CreateAdminDonationDto,
   CreatePublicDonationDto,
+  PublicApprovedDonationDto,
   PublicDonationReceiptDto,
   ReviewDonationStatusDto,
 } from './dto/donation.dto';
@@ -149,6 +152,113 @@ export class DonationService {
     };
   }
 
+  async createAdminDonation(
+    dto: CreateAdminDonationDto,
+    adminId: string,
+    meta: RequestMetadata,
+  ): Promise<AdminDonationResponseDto> {
+    if (!isPositiveMoney(dto.amount)) {
+      throw new BadRequestException('Donation amount must be greater than zero');
+    }
+
+    const normalizedAmount = formatMoney(dto.amount);
+    const status = dto.status ?? DonationStatus.APPROVED;
+    const txId =
+      dto.transactionId?.trim() ||
+      `ADM-${Date.now().toString(36).toUpperCase()}`;
+    const senderAcc = dto.senderAccountNumber?.trim() || dto.donorMobile.trim();
+
+    const saved = await this.dataSource.transaction(async (manager) => {
+      const fund = await manager.getRepository(DonationFund).findOne({
+        where: { id: dto.fundId },
+      });
+      if (!fund) {
+        throw new BadRequestException('Selected donation fund not found');
+      }
+
+      const paymentMethod = await manager.getRepository(PaymentMethod).findOne({
+        where: { id: dto.paymentMethodId },
+      });
+      if (!paymentMethod) {
+        throw new BadRequestException('Selected payment method not found');
+      }
+
+      const donation = manager.getRepository(Donation).create({
+        fundId: fund.id,
+        paymentMethodId: paymentMethod.id,
+        donorName: dto.donorName.trim(),
+        donorMobile: dto.donorMobile.trim(),
+        amount: normalizedAmount,
+        senderAccountNumber: senderAcc,
+        transactionId: txId,
+        paymentScreenshotUrl: dto.paymentScreenshotUrl ?? null,
+        donorNotes: dto.donorNotes?.trim() || null,
+        adminNotes: dto.adminNotes?.trim() || null,
+        status,
+        reviewedById: status === DonationStatus.APPROVED ? adminId : null,
+        reviewedAt: status === DonationStatus.APPROVED ? new Date() : null,
+        ipAddress: meta.ipAddress,
+        userAgent: meta.userAgent,
+      });
+
+      const created = await manager.getRepository(Donation).save(donation);
+      created.fund = fund;
+      created.paymentMethod = paymentMethod;
+
+      if (status === DonationStatus.APPROVED) {
+        await this.ensureFinancialIncomeEntry(manager, created);
+      }
+
+      return created;
+    });
+
+    await this.auditLogService.record({
+      adminUserId: adminId,
+      action: 'ADMIN_DONATION_CREATED',
+      resourceType: 'Donation',
+      resourceId: saved.id,
+      status: 'SUCCESS',
+      httpMethod: meta.httpMethod,
+      endpoint: meta.endpoint,
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+      requestId: meta.requestId,
+      metadata: {
+        fundId: saved.fundId,
+        amount: saved.amount,
+        donationStatus: saved.status,
+      },
+    });
+
+    if (saved.status === DonationStatus.APPROVED) {
+      this.realtimeGateway.emitPublicContentUpdated('donation-funds', {
+        id: saved.fundId,
+      });
+    }
+
+    return this.toAdminDto(saved);
+  }
+
+  async findPublicApproved(limit = 50): Promise<PublicApprovedDonationDto[]> {
+    const capped = Math.min(Math.max(limit, 1), 100);
+    const rows = await this.donationRepo.find({
+      where: { status: DonationStatus.APPROVED },
+      relations: { fund: true, paymentMethod: true },
+      order: { reviewedAt: 'DESC', createdAt: 'DESC' },
+      take: capped,
+    });
+
+    return rows.map((d) => ({
+      id: d.id,
+      donorName: d.donorName?.trim() || 'সম্মানিত দাতা',
+      amount: formatMoney(d.amount),
+      fundTitle: d.fund?.title ?? null,
+      paymentMethodName: d.paymentMethod?.name ?? null,
+      transactionId: d.transactionId,
+      contributionDate: (d.reviewedAt ?? d.createdAt).toISOString().slice(0, 10),
+    }));
+  }
+
   async findAdminList(query: AdminDonationQueryDto) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
@@ -232,7 +342,11 @@ export class DonationService {
       donation.reviewedById = adminId;
       donation.reviewedAt = new Date();
 
-      return repo.save(donation);
+      const savedDonation = await repo.save(donation);
+      if (savedDonation.status === DonationStatus.APPROVED) {
+        await this.ensureFinancialIncomeEntry(manager, savedDonation);
+      }
+      return savedDonation;
     });
 
     await this.auditLogService.record({
@@ -326,6 +440,34 @@ export class DonationService {
         verifiedAmount: formatMoney(row.verifiedAmount || '0'),
       })),
     };
+  }
+
+  private async ensureFinancialIncomeEntry(
+    manager: DataSource['manager'],
+    donation: Donation,
+  ): Promise<void> {
+    const entryRepo = manager.getRepository(FinancialEntry);
+    const refCode = `DON-${donation.id.slice(0, 8).toUpperCase()}`;
+    const existing = await entryRepo.findOne({ where: { reference: refCode } });
+    if (existing) return;
+
+    const donorLabel = donation.donorName?.trim() || 'সম্মানিত দাতা';
+    const fundTitle = donation.fund?.title || 'সাধারণ অনুদান তহবিল';
+    const dateStr = (donation.reviewedAt ?? donation.createdAt ?? new Date())
+      .toISOString()
+      .slice(0, 10);
+
+    const entry = entryRepo.create({
+      date: dateStr,
+      type: 'income',
+      category: 'অনুদান',
+      title: `${fundTitle} — ${donorLabel}`,
+      amount: formatMoney(donation.amount),
+      fundName: fundTitle,
+      reference: refCode,
+      isPublished: true,
+    });
+    await entryRepo.save(entry);
   }
 
   private toAdminDto(d: Donation): AdminDonationResponseDto {

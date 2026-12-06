@@ -12,6 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { InjectRepository, TypeOrmModule } from '@nestjs/typeorm';
 import { Transform } from 'class-transformer';
 import { IsIn, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
@@ -65,6 +66,24 @@ export class QardApplicationService {
     return this.repo.save(entity);
   }
 
+  async trackByCode(code: string) {
+    const normalized = code.trim().toUpperCase();
+    const item = await this.repo.findOne({
+      where: { referenceCode: normalized },
+    });
+    if (!item) {
+      throw new NotFoundException('Application tracking code not found');
+    }
+    return {
+      referenceCode: item.referenceCode,
+      purposeCategory: item.purposeCategory,
+      requestedAmount: item.requestedAmount,
+      status: item.status,
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt,
+    };
+  }
+
   async updateStatus(id: string, dto: UpdateQardStatusDto): Promise<QardApplication> {
     const existing = await this.repo.findOne({ where: { id } });
     if (!existing) throw new NotFoundException('Qard application not found');
@@ -82,11 +101,21 @@ export class PublicQardApplicationController {
   constructor(private readonly service: QardApplicationService) {}
 
   @Post()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @SkipCsrf()
   async create(@Body() dto: CreateQardApplicationDto) {
     return {
       message: 'Qard application submitted successfully',
       data: await this.service.create(dto),
+    };
+  }
+
+  @Get('track/:code')
+  @Throttle({ default: { limit: 15, ttl: 60000 } })
+  async track(@Param('code') code: string) {
+    return {
+      message: 'Application tracking status retrieved successfully',
+      data: await this.service.trackByCode(code),
     };
   }
 }

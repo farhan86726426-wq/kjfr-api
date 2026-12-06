@@ -29,6 +29,7 @@ import { PaymentMethodModule } from './payment-method/payment-method.module';
 import { PartnerOrganizationModule } from './partner-organization/partner-organization.module';
 import { QardApplicationModule } from './qard-application/qard-application.module';
 import { RealtimeModule } from './realtime/realtime.module';
+import { SiteContentModule } from './site-content/site-content.module';
 import { UploadModule } from './upload/upload.module';
 
 @Module({
@@ -70,6 +71,7 @@ import { UploadModule } from './upload/upload.module';
     DonorModule,
     FinancialReportModule,
     QardApplicationModule,
+    SiteContentModule,
     UploadModule,
     DashboardModule,
     HealthModule,

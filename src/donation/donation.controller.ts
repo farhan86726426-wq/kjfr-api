@@ -26,6 +26,7 @@ import { Roles } from '../common/decorators/roles.decorator';
 import { DonationService } from './donation.service';
 import {
   AdminDonationQueryDto,
+  CreateAdminDonationDto,
   CreatePublicDonationDto,
   ReviewDonationStatusDto,
 } from './dto/donation.dto';
@@ -52,6 +53,21 @@ export class PublicDonationController {
       data,
     };
   }
+
+  @Get('approved')
+  @ApiOperation({
+    summary: 'List verified/approved donations as public contributors',
+  })
+  async findApprovedPublic(@Query('limit') limit?: string) {
+    const parsedLimit = limit ? Number(limit) : 50;
+    const data = await this.donationService.findPublicApproved(
+      Number.isFinite(parsedLimit) ? parsedLimit : 50,
+    );
+    return {
+      message: 'Approved donations retrieved successfully',
+      data,
+    };
+  }
 }
 
 @ApiTags('Admin - Donations')
@@ -67,6 +83,21 @@ export class AdminDonationController {
   @ApiOperation({ summary: 'List all submitted donations with filtering' })
   findAdminList(@Query() query: AdminDonationQueryDto) {
     return this.donationService.findAdminList(query);
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Create a donation manually from admin panel' })
+  async createManual(
+    @Body() dto: CreateAdminDonationDto,
+    @CurrentAdmin() admin: AuthenticatedAdminContext,
+    @RequestMeta() meta: RequestMetadata,
+  ) {
+    const data = await this.donationService.createAdminDonation(dto, admin.id, meta);
+    return {
+      message: 'Donation created successfully',
+      data,
+    };
   }
 
   @Get('statistics')
