@@ -54,6 +54,81 @@ export class FinancialReportService {
     return this.repo.find({ order: { date: 'DESC', createdAt: 'DESC' } });
   }
 
+  async getSummary(publicOnly = false) {
+    const entries = publicOnly ? await this.findPublic() : await this.findAllAdmin();
+    let totalIncome = 0;
+    let totalExpense = 0;
+    let incomeCount = 0;
+    let expenseCount = 0;
+
+    const expenseMap = new Map<string, { category: string; amount: number; count: number }>();
+    const incomeMap = new Map<string, { category: string; amount: number; count: number }>();
+    const fundMap = new Map<
+      string,
+      { fundName: string; income: number; expense: number; count: number }
+    >();
+
+    for (const entry of entries) {
+      const amt = Number(entry.amount) || 0;
+      const cat = entry.category?.trim() || 'অন্যান্য';
+      const fund = entry.fundName?.trim() || 'সাধারণ তহবিল';
+
+      const fundRow = fundMap.get(fund) ?? { fundName: fund, income: 0, expense: 0, count: 0 };
+      fundRow.count += 1;
+
+      if (entry.type === 'income') {
+        totalIncome += amt;
+        incomeCount += 1;
+        fundRow.income += amt;
+        const row = incomeMap.get(cat) ?? { category: cat, amount: 0, count: 0 };
+        row.amount += amt;
+        row.count += 1;
+        incomeMap.set(cat, row);
+      } else {
+        totalExpense += amt;
+        expenseCount += 1;
+        fundRow.expense += amt;
+        const row = expenseMap.get(cat) ?? { category: cat, amount: 0, count: 0 };
+        row.amount += amt;
+        row.count += 1;
+        expenseMap.set(cat, row);
+      }
+      fundMap.set(fund, fundRow);
+    }
+
+    const expenseBreakdown = Array.from(expenseMap.values())
+      .sort((a, b) => b.amount - a.amount)
+      .map((item) => ({
+        ...item,
+        percentage: totalExpense > 0 ? Math.round((item.amount / totalExpense) * 100) : 0,
+      }));
+
+    const incomeBreakdown = Array.from(incomeMap.values())
+      .sort((a, b) => b.amount - a.amount)
+      .map((item) => ({
+        ...item,
+        percentage: totalIncome > 0 ? Math.round((item.amount / totalIncome) * 100) : 0,
+      }));
+
+    const fundBreakdown = Array.from(fundMap.values())
+      .map((f) => ({
+        ...f,
+        balance: f.income - f.expense,
+      }))
+      .sort((a, b) => b.income + b.expense - (a.income + a.expense));
+
+    return {
+      totalIncome,
+      totalExpense,
+      netBalance: totalIncome - totalExpense,
+      incomeCount,
+      expenseCount,
+      expenseBreakdown,
+      incomeBreakdown,
+      fundBreakdown,
+    };
+  }
+
   create(dto: UpsertFinancialEntryDto): Promise<FinancialEntry> {
     const entity = this.repo.create({
       date: dto.date.trim(),
@@ -94,6 +169,14 @@ export class PublicFinancialReportController {
       data: await this.service.findPublic(),
     };
   }
+
+  @Get('summary')
+  async summary() {
+    return {
+      message: 'Financial report summary retrieved successfully',
+      data: await this.service.getSummary(true),
+    };
+  }
 }
 
 @ApiTags('Admin - Financial Reports')
@@ -110,6 +193,14 @@ export class AdminFinancialReportController {
     return {
       message: 'Financial reports retrieved successfully',
       data: await this.service.findAllAdmin(),
+    };
+  }
+
+  @Get('summary')
+  async summary() {
+    return {
+      message: 'Financial report summary retrieved successfully',
+      data: await this.service.getSummary(false),
     };
   }
 

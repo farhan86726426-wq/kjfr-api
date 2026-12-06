@@ -25,6 +25,9 @@ export class AdminUser {
   @Column({ name: 'full_name', type: 'varchar', length: 150 })
   fullName!: string;
 
+  @Column({ name: 'avatar_url', type: 'varchar', length: 1024, nullable: true })
+  avatarUrl!: string | null;
+
   @Column({
     type: 'enum',
     enum: AdminRole,
