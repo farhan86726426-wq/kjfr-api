@@ -37,6 +37,24 @@ export class UpsertHeroDto {
 
   @ApiPropertyOptional()
   @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  founderName?: string | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  founderTitle?: string | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(250)
+  founderOrganization?: string | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsSafeUrl({ allowRelative: true })
   @MaxLength(1024)
   imageUrl?: string | null;
@@ -129,6 +147,15 @@ export class PublicHeroResponseDto {
 
   @ApiPropertyOptional({ nullable: true })
   description!: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  founderName!: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  founderTitle!: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  founderOrganization!: string | null;
 
   @ApiPropertyOptional({ nullable: true })
   imageUrl!: string | null;

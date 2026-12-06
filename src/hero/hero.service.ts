@@ -41,6 +41,9 @@ export class HeroService {
       headingEn: hero.headingEn,
       subtitle: hero.subtitle,
       description: hero.description,
+      founderName: hero.founderName,
+      founderTitle: hero.founderTitle,
+      founderOrganization: hero.founderOrganization,
       imageUrl: hero.imageUrl,
       mobileImageUrl: hero.mobileImageUrl,
       desktopWidthPx: hero.desktopWidthPx,
@@ -83,6 +86,9 @@ export class HeroService {
         headingEn: dto.headingEn ?? null,
         subtitle: dto.subtitle ?? null,
         description: dto.description ?? null,
+        founderName: dto.founderName ?? null,
+        founderTitle: dto.founderTitle ?? null,
+        founderOrganization: dto.founderOrganization ?? null,
         imageUrl: dto.imageUrl ?? null,
         mobileImageUrl: dto.mobileImageUrl ?? null,
         desktopWidthPx: dto.desktopWidthPx ?? null,
@@ -101,6 +107,10 @@ export class HeroService {
       if (dto.headingEn !== undefined) hero.headingEn = dto.headingEn;
       if (dto.subtitle !== undefined) hero.subtitle = dto.subtitle;
       if (dto.description !== undefined) hero.description = dto.description;
+      if (dto.founderName !== undefined) hero.founderName = dto.founderName;
+      if (dto.founderTitle !== undefined) hero.founderTitle = dto.founderTitle;
+      if (dto.founderOrganization !== undefined)
+        hero.founderOrganization = dto.founderOrganization;
       if (dto.imageUrl !== undefined) hero.imageUrl = dto.imageUrl;
       if (dto.mobileImageUrl !== undefined)
         hero.mobileImageUrl = dto.mobileImageUrl;
@@ -159,6 +169,9 @@ export class HeroService {
       headingEn: hero.headingEn,
       subtitle: hero.subtitle,
       description: hero.description,
+      founderName: hero.founderName,
+      founderTitle: hero.founderTitle,
+      founderOrganization: hero.founderOrganization,
       imageUrl: hero.imageUrl,
       mobileImageUrl: hero.mobileImageUrl,
       desktopWidthPx: hero.desktopWidthPx,

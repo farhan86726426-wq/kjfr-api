@@ -32,6 +32,20 @@ export class HeroContent {
   @Column({ type: 'text', nullable: true })
   description!: string | null;
 
+  @Column({ name: 'founder_name', type: 'varchar', length: 200, nullable: true })
+  founderName!: string | null;
+
+  @Column({ name: 'founder_title', type: 'varchar', length: 200, nullable: true })
+  founderTitle!: string | null;
+
+  @Column({
+    name: 'founder_organization',
+    type: 'varchar',
+    length: 250,
+    nullable: true,
+  })
+  founderOrganization!: string | null;
+
   @Column({ name: 'image_url', type: 'varchar', length: 1024, nullable: true })
   imageUrl!: string | null;
 
