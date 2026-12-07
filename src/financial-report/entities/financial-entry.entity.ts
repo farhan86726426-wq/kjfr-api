@@ -14,6 +14,15 @@ export const FINANCIAL_HOMEPAGE_CARD_KEYS = [
   'none',
 ] as const;
 
+export const FINANCIAL_TRANSACTION_CARD_KEYS = [
+  'qard-fund',
+  'qard-loan',
+  'disaster-relief',
+] as const;
+
+export type FinancialTransactionCardKey =
+  (typeof FINANCIAL_TRANSACTION_CARD_KEYS)[number];
+
 export type FinancialHomepageCardKey = (typeof FINANCIAL_HOMEPAGE_CARD_KEYS)[number];
 
 @Entity({ name: 'financial_entries' })

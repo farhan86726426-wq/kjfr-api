@@ -186,7 +186,7 @@ npm run test:e2e
 2. Set `TRUST_PROXY=true` when running behind a reverse proxy (Cloudflare, Nginx, Render, Railway, Cloud Run) so rate limiting and audit IP logging use the trusted client IP.
 3. Configure `CORS_ORIGINS` strictly to your production public website and admin dashboard origins.
 4. Configure the Render API service **Pre-Deploy Command** as `npm run migration:run:prod` and provide `DIRECT_URL` to the same production database. Do not rely on the Docker start command to update the schema: API startup intentionally keeps `synchronize` and `migrationsRun` disabled. Render must finish the pre-deploy command successfully before it rolls out the new API revision.
-   - When `/api/v1/admin/financial-reports` and `/api/v1/admin/site-content/settings` both return 500 after a deploy, check the Render pre-deploy logs first. The financial homepage-card fields require migrations `1773900000000` through `1774100000000`; the site settings fields were added in `1773000000000` and later migrations. A missing column/table means the migration step did not run against the API's production database. Run the pre-deploy command once and retry the endpoints.
+   - When `/api/v1/admin/financial-reports` and `/api/v1/admin/site-content/settings` both return 500 after a deploy, check the Render pre-deploy logs first. The financial homepage-card fields require migrations `1773900000000` through `1774200000000`; the site settings fields were added in `1773000000000` and later migrations. A missing column/table means the migration step did not run against the API's production database. Run the pre-deploy command once and retry the endpoints.
 5. Build and run via Docker:
    ```bash
    docker build -t rjf-backend .

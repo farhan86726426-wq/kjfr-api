@@ -1,5 +1,6 @@
 import {
   Body,
+  BadRequestException,
   Controller,
   Delete,
   Get,
@@ -33,8 +34,9 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { AdminRole } from '../common/constants/roles.constant';
 import { Roles } from '../common/decorators/roles.decorator';
 import {
-  FINANCIAL_HOMEPAGE_CARD_KEYS,
+  FINANCIAL_TRANSACTION_CARD_KEYS,
   FinancialEntry,
+  type FinancialTransactionCardKey,
 } from './entities/financial-entry.entity';
 
 export class UpsertFinancialEntryDto {
@@ -47,7 +49,7 @@ export class UpsertFinancialEntryDto {
   amount!: string;
   @IsString() @IsNotEmpty() @MaxLength(180) fundName!: string;
   @IsString() @IsNotEmpty() @MaxLength(120) reference!: string;
-  @IsOptional() @IsIn(FINANCIAL_HOMEPAGE_CARD_KEYS) homepageCard?: (typeof FINANCIAL_HOMEPAGE_CARD_KEYS)[number];
+  @IsOptional() @IsIn(FINANCIAL_TRANSACTION_CARD_KEYS) homepageCard?: FinancialTransactionCardKey;
   @Transform(({ value }) => (value === undefined || value === null || value === '' ? value : Number(value)))
   @IsOptional() @IsInt() @Min(0) @Max(10000000) beneficiaryCount?: number;
   @IsOptional() @IsBoolean() isPublished?: boolean;
@@ -171,7 +173,6 @@ export class FinancialReportService {
     if (qardFund && qardLoan) {
       qardFund.balance += qardLoan.balance;
     }
-
     return {
       totalIncome,
       totalExpense,
@@ -186,6 +187,12 @@ export class FinancialReportService {
   }
 
   create(dto: UpsertFinancialEntryDto): Promise<FinancialEntry> {
+    if (
+      !dto.homepageCard ||
+      !FINANCIAL_TRANSACTION_CARD_KEYS.includes(dto.homepageCard)
+    ) {
+      throw new BadRequestException('Choose a financial transaction box.');
+    }
     const entity = this.repo.create({
       date: dto.date.trim(),
       type: dto.type,
@@ -193,7 +200,7 @@ export class FinancialReportService {
       title: dto.title.trim(),
       amount: dto.amount,
       fundName: dto.fundName.trim(),
-      homepageCard: dto.homepageCard ?? 'none',
+      homepageCard: dto.homepageCard,
       beneficiaryCount: dto.beneficiaryCount ?? 0,
       reference: dto.reference.trim(),
       isPublished: dto.isPublished ?? true,
@@ -202,6 +209,12 @@ export class FinancialReportService {
   }
 
   async update(id: string, dto: Partial<UpsertFinancialEntryDto>): Promise<FinancialEntry> {
+    if (
+      dto.homepageCard &&
+      !FINANCIAL_TRANSACTION_CARD_KEYS.includes(dto.homepageCard)
+    ) {
+      throw new BadRequestException('Choose a financial transaction box.');
+    }
     const existing = await this.repo.findOne({ where: { id } });
     if (!existing) throw new NotFoundException('Financial entry not found');
     Object.assign(existing, dto);
