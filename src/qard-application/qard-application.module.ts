@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -15,8 +16,19 @@ import {
 import { ApiBearerAuth, ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { InjectRepository, TypeOrmModule } from '@nestjs/typeorm';
-import { Transform } from 'class-transformer';
-import { IsIn, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { Repository } from 'typeorm';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -27,18 +39,57 @@ import { QardApplication } from './entities/qard-application.entity';
 
 export class CreateQardApplicationDto {
   @IsString() @IsNotEmpty() @MaxLength(160) applicantName!: string;
-  @IsString() @IsNotEmpty() @MaxLength(30) mobileNumber!: string;
-  @IsString() @IsNotEmpty() @MaxLength(160) purposeCategory!: string;
+  @IsString() @IsNotEmpty() @MaxLength(30) applicantPhone!: string;
+  @IsString() @IsNotEmpty() @MaxLength(30) applicantNid!: string;
+  @IsOptional() @IsString() @MaxLength(160) occupation?: string | null;
+  @IsOptional() @Type(() => Number) @IsNumber() @Min(0) monthlyIncome?: number | null;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) familyMembers?: number | null;
+  @IsString() @IsNotEmpty() @MaxLength(1000) presentAddress!: string;
+  @IsOptional() @IsString() @MaxLength(1024) applicantPhoto?: string | null;
   @Transform(({ value }) => String(value ?? '').replace(/,/g, '').trim())
   @Matches(/^\d+(\.\d{1,2})?$/)
-  requestedAmount!: string;
-  @IsString() @IsNotEmpty() @MaxLength(1000) address!: string;
-  @IsOptional() @IsString() @MaxLength(2000) notes?: string | null;
+  requestedLoanAmount!: string;
+  @IsString() @IsNotEmpty() @MaxLength(160) loanPurpose!: string;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) repaymentPeriod?: number | null;
+  @IsOptional() @IsString() @MaxLength(2000) businessDescription?: string | null;
+  @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) disbursementDate?: string | null;
+  @IsString() @IsNotEmpty() @MaxLength(160) nomineeName!: string;
+  @IsString() @IsNotEmpty() @MaxLength(30) nomineePhone!: string;
+  @IsString() @IsNotEmpty() @MaxLength(30) nomineeNid!: string;
+  @IsOptional() @IsString() @MaxLength(160) nomineeOccupation?: string | null;
+  @IsString() @IsNotEmpty() @MaxLength(40) nomineeRelation!: string;
+  @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) nomineeDateOfBirth?: string | null;
+  @IsString() @IsNotEmpty() @MaxLength(1000) nomineeAddress!: string;
+  @IsOptional() @IsString() @MaxLength(1024) nomineePhoto?: string | null;
+  @IsOptional() @IsString() @MaxLength(1000) loanTerms?: string | null;
+  @IsOptional() @IsString() @MaxLength(2000) specialConditions?: string | null;
+  @IsBoolean() applicantConsent!: boolean;
+  @IsBoolean() nomineeConsent!: boolean;
+  @IsOptional() @IsString() @MaxLength(2000) declaration?: string | null;
+  @IsOptional() @IsString() @MaxLength(1024) applicantSignature?: string | null;
+  @IsOptional() @IsString() @MaxLength(1024) nomineeSignature?: string | null;
+  @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) signatureDate?: string | null;
 }
 
 export class UpdateQardStatusDto {
-  @IsIn(['PENDING', 'APPROVED', 'REJECTED']) status!: 'PENDING' | 'APPROVED' | 'REJECTED';
+  @IsOptional() @IsIn(['PENDING', 'APPROVED', 'REJECTED']) status?: 'PENDING' | 'APPROVED' | 'REJECTED';
+  @IsOptional() @IsIn(['pending', 'under_review', 'approved', 'rejected', 'disbursed', 'completed']) applicationStatus?: 'pending' | 'under_review' | 'approved' | 'rejected' | 'disbursed' | 'completed';
   @IsOptional() @IsString() @MaxLength(1000) adminNotes?: string | null;
+  @IsOptional() @IsString() @MaxLength(160) verifiedBy?: string | null;
+  @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) verificationDate?: string | null;
+  @IsOptional() @IsString() @MaxLength(160) approvedBy?: string | null;
+  @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) approvalDate?: string | null;
+  @IsOptional() @IsString() @MaxLength(2000) approvalRemarks?: string | null;
+  @IsOptional() @Type(() => Number) @IsNumber() @Min(0) approvedLoanAmount?: number | null;
+  @IsOptional() @Type(() => Number) @IsNumber() @Min(0) monthlyInstallment?: number | null;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) repaymentPeriod?: number | null;
+  @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) disbursementDate?: string | null;
+  @IsOptional() @IsString() @MaxLength(1024) verifierSignature?: string | null;
+  @IsOptional() @IsString() @MaxLength(1024) officerSignature?: string | null;
+  @IsOptional() @IsString() @MaxLength(1024) approverSignature?: string | null;
+  @IsOptional() @IsString() @MaxLength(1024) finalApprovalSignature?: string | null;
+  @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) signatureDate?: string | null;
+  @IsOptional() @IsString() @MaxLength(2000) specialConditions?: string | null;
 }
 
 @Injectable()
@@ -53,15 +104,51 @@ export class QardApplicationService {
   }
 
   create(dto: CreateQardApplicationDto): Promise<QardApplication> {
-    const referenceCode = `QRD-${Date.now().toString(36).toUpperCase()}`;
+    if (!dto.applicantConsent || !dto.nomineeConsent) {
+      throw new BadRequestException(
+        'Both applicant and nominee consent are required',
+      );
+    }
+
+    const today = new Date();
+    const year = today.getUTCFullYear();
+    const applicationNumber = `KJFR-QH-${year}-${Date.now().toString().slice(-6)}`;
+    const referenceCode = `QH-${year}-${Date.now().toString(36).slice(-6).toUpperCase()}`;
+    const applicationDate = today.toISOString().slice(0, 10);
     const entity = this.repo.create({
       referenceCode,
+      applicationNumber,
+      applicationDate,
       applicantName: dto.applicantName.trim(),
-      mobileNumber: dto.mobileNumber.trim(),
-      purposeCategory: dto.purposeCategory.trim(),
-      requestedAmount: dto.requestedAmount,
-      address: dto.address.trim(),
-      notes: dto.notes ?? null,
+      applicantPhone: dto.applicantPhone.trim(),
+      applicantNid: dto.applicantNid.trim(),
+      occupation: dto.occupation?.trim() || null,
+      monthlyIncome: dto.monthlyIncome != null ? String(dto.monthlyIncome) : null,
+      familyMembers: dto.familyMembers ?? null,
+      presentAddress: dto.presentAddress.trim(),
+      applicantPhoto: dto.applicantPhoto?.trim() || null,
+      requestedLoanAmount: dto.requestedLoanAmount,
+      loanPurpose: dto.loanPurpose.trim(),
+      repaymentPeriod: dto.repaymentPeriod ?? null,
+      businessDescription: dto.businessDescription?.trim() || null,
+      disbursementDate: dto.disbursementDate ?? null,
+      nomineeName: dto.nomineeName.trim(),
+      nomineePhone: dto.nomineePhone.trim(),
+      nomineeNid: dto.nomineeNid.trim(),
+      nomineeOccupation: dto.nomineeOccupation?.trim() || null,
+      nomineeRelation: dto.nomineeRelation.trim(),
+      nomineeDateOfBirth: dto.nomineeDateOfBirth ?? null,
+      nomineeAddress: dto.nomineeAddress.trim(),
+      nomineePhoto: dto.nomineePhoto?.trim() || null,
+      loanTerms: dto.loanTerms?.trim() || null,
+      specialConditions: dto.specialConditions?.trim() || null,
+      applicantConsent: dto.applicantConsent,
+      nomineeConsent: dto.nomineeConsent,
+      declaration: dto.declaration?.trim() || null,
+      applicantSignature: dto.applicantSignature?.trim() || null,
+      nomineeSignature: dto.nomineeSignature?.trim() || null,
+      signatureDate: dto.signatureDate ?? null,
+      applicationStatus: 'pending',
       status: 'PENDING',
     });
     return this.repo.save(entity);
@@ -77,8 +164,8 @@ export class QardApplicationService {
     }
     return {
       referenceCode: item.referenceCode,
-      purposeCategory: item.purposeCategory,
-      requestedAmount: item.requestedAmount,
+      purposeCategory: item.loanPurpose,
+      requestedAmount: item.requestedLoanAmount,
       status: item.status,
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
@@ -88,7 +175,51 @@ export class QardApplicationService {
   async updateStatus(id: string, dto: UpdateQardStatusDto): Promise<QardApplication> {
     const existing = await this.repo.findOne({ where: { id } });
     if (!existing) throw new NotFoundException('Qard application not found');
-    existing.status = dto.status;
+    if (dto.status) {
+      existing.status = dto.status;
+    }
+    if (dto.applicationStatus) {
+      existing.applicationStatus = dto.applicationStatus;
+      if (dto.applicationStatus === 'approved' || dto.applicationStatus === 'disbursed' || dto.applicationStatus === 'completed') {
+        existing.status = 'APPROVED';
+      } else if (dto.applicationStatus === 'rejected') {
+        existing.status = 'REJECTED';
+      } else {
+        existing.status = 'PENDING';
+      }
+    }
+    const nullableTextFields = [
+      'adminNotes',
+      'verifiedBy',
+      'approvedBy',
+      'approvalRemarks',
+      'verifierSignature',
+      'officerSignature',
+      'approverSignature',
+      'finalApprovalSignature',
+      'specialConditions',
+      'disbursementDate',
+      'verificationDate',
+      'approvalDate',
+      'signatureDate',
+    ] as const;
+    nullableTextFields.forEach((field) => {
+      if (dto[field as keyof UpdateQardStatusDto] !== undefined) {
+        (existing as unknown as Record<string, unknown>)[field] =
+          dto[field as keyof UpdateQardStatusDto];
+      }
+    });
+    if (dto.approvedLoanAmount !== undefined) {
+      existing.approvedLoanAmount =
+        dto.approvedLoanAmount == null ? null : String(dto.approvedLoanAmount);
+    }
+    if (dto.monthlyInstallment !== undefined) {
+      existing.monthlyInstallment =
+        dto.monthlyInstallment == null ? null : String(dto.monthlyInstallment);
+    }
+    if (dto.repaymentPeriod !== undefined) {
+      existing.repaymentPeriod = dto.repaymentPeriod ?? null;
+    }
     if (dto.adminNotes !== undefined) {
       existing.adminNotes = dto.adminNotes;
     }
