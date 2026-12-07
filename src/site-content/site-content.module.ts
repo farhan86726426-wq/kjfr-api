@@ -59,6 +59,9 @@ export class UpdateSiteSettingsDto {
   @IsOptional() @IsString() @MaxLength(15000) privacyPolicy?: string | null;
   @IsOptional() @IsString() @MaxLength(15000) donationPolicy?: string | null;
   @IsOptional() @IsString() @MaxLength(15000) qardPolicy?: string | null;
+  @IsOptional() @IsString() @MaxLength(15000) qardLoanTerms?: string | null;
+  @IsOptional() @IsString() @MaxLength(15000) qardSpecialConditions?: string | null;
+  @IsOptional() @IsString() @MaxLength(15000) qardDeclaration?: string | null;
   @IsOptional() @IsString() @MaxLength(300) contactAddress?: string | null;
   @IsOptional() @IsString() @MaxLength(60) contactPhone?: string | null;
   @IsOptional() @IsString() @MaxLength(160) contactEmail?: string | null;

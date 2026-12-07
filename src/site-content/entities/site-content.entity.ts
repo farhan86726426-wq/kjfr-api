@@ -62,6 +62,15 @@ export class SiteSettings {
   @Column({ name: 'qard_policy', type: 'text', nullable: true })
   qardPolicy!: string | null;
 
+  @Column({ name: 'qard_loan_terms', type: 'text', nullable: true })
+  qardLoanTerms!: string | null;
+
+  @Column({ name: 'qard_special_conditions', type: 'text', nullable: true })
+  qardSpecialConditions!: string | null;
+
+  @Column({ name: 'qard_declaration', type: 'text', nullable: true })
+  qardDeclaration!: string | null;
+
   @Column({ name: 'contact_address', type: 'varchar', length: 300, nullable: true })
   contactAddress!: string | null;
 

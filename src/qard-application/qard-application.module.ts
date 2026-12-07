@@ -37,6 +37,7 @@ import { AdminRole } from '../common/constants/roles.constant';
 import { Roles } from '../common/decorators/roles.decorator';
 import { SkipCsrf } from '../common/decorators/skip-csrf.decorator';
 import { QardApplication } from './entities/qard-application.entity';
+import { SiteSettings } from '../site-content/entities/site-content.entity';
 
 export class CreateQardApplicationDto {
   @IsString() @IsNotEmpty() @MaxLength(160) applicantName!: string;
@@ -99,13 +100,15 @@ export class QardApplicationService {
     @InjectRepository(QardApplication)
     private readonly repo: Repository<QardApplication>,
     private readonly dataSource: DataSource,
+    @InjectRepository(SiteSettings)
+    private readonly settingsRepo: Repository<SiteSettings>,
   ) {}
 
   findAllAdmin(): Promise<QardApplication[]> {
     return this.repo.find({ order: { createdAt: 'DESC' } });
   }
 
-  create(dto: CreateQardApplicationDto): Promise<QardApplication> {
+  async create(dto: CreateQardApplicationDto): Promise<QardApplication> {
     if (!dto.applicantConsent || !dto.nomineeConsent) {
       throw new BadRequestException(
         'Both applicant and nominee consent are required',
@@ -117,6 +120,8 @@ export class QardApplicationService {
     const applicationNumber = `KJFR-QH-${year}-${Date.now().toString().slice(-6)}`;
     const referenceCode = `QH-${year}-${Date.now().toString(36).slice(-6).toUpperCase()}`;
     const applicationDate = today.toISOString().slice(0, 10);
+    const settings = await this.settingsRepo.find({ take: 1 });
+    const policy = settings[0];
     const entity = this.repo.create({
       referenceCode,
       applicationNumber,
@@ -142,11 +147,11 @@ export class QardApplicationService {
       nomineeDateOfBirth: dto.nomineeDateOfBirth ?? null,
       nomineeAddress: dto.nomineeAddress.trim(),
       nomineePhoto: dto.nomineePhoto?.trim() || null,
-      loanTerms: dto.loanTerms?.trim() || null,
-      specialConditions: dto.specialConditions?.trim() || null,
+      loanTerms: policy?.qardLoanTerms?.trim() || null,
+      specialConditions: policy?.qardSpecialConditions?.trim() || null,
       applicantConsent: dto.applicantConsent,
       nomineeConsent: dto.nomineeConsent,
-      declaration: dto.declaration?.trim() || null,
+      declaration: policy?.qardDeclaration?.trim() || null,
       applicantSignature: dto.applicantSignature?.trim() || null,
       nomineeSignature: dto.nomineeSignature?.trim() || null,
       signatureDate: dto.signatureDate ?? null,
@@ -319,7 +324,7 @@ export class AdminQardApplicationController {
 }
 
 @Module({
-  imports: [TypeOrmModule.forFeature([QardApplication, FinancialEntry])],
+  imports: [TypeOrmModule.forFeature([QardApplication, FinancialEntry, SiteSettings])],
   controllers: [PublicQardApplicationController, AdminQardApplicationController],
   providers: [QardApplicationService],
 })
