@@ -132,6 +132,9 @@ There is **only one role**: `SUPER_ADMIN` (no public registration or customer lo
 - `GET /api/v1/public/advisors/featured?limit=4` (up to 4)
 - `GET /api/v1/public/advisors/:slug`
 
+### Volunteer Members
+- `GET /api/v1/public/volunteer-members` — Returns published volunteer members ordered by display order.
+
 ---
 
 ## 4. Admin Dashboard Endpoints (`SUPER_ADMIN` Auth + CSRF on Mutations)
@@ -191,9 +194,15 @@ There is **only one role**: `SUPER_ADMIN` (no public registration or customer lo
 - `DELETE /api/v1/admin/advisors/:id`
 - `PATCH /api/v1/admin/advisors/:id/status`
 
+### Volunteer Members Management
+- `GET /api/v1/admin/volunteer-members`
+- `POST /api/v1/admin/volunteer-members` — Body: `{ fullName, role, department?, bio, imageUrl?, tenure?, displayOrder?, isPublished? }`
+- `PATCH /api/v1/admin/volunteer-members/:id`
+- `DELETE /api/v1/admin/volunteer-members/:id`
+
 ### Image Uploads (Admin)
 - `POST /api/v1/admin/uploads/image?folder=hero`
-  - Allowed `folder`: `hero | donation-funds | beneficiary-stories | activities | advisors | payment-methods | donation-proofs | general`
+  - Allowed `folder`: `hero | donation-funds | beneficiary-stories | activities | advisors | volunteer-members | payment-methods | donation-proofs | general`
   - `multipart/form-data` with field `file` (JPEG/PNG/WebP/GIF, max `5MB`).
 
 ### Security Audit Logs

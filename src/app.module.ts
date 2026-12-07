@@ -32,6 +32,7 @@ import { QardApplicationModule } from './qard-application/qard-application.modul
 import { RealtimeModule } from './realtime/realtime.module';
 import { SiteContentModule } from './site-content/site-content.module';
 import { UploadModule } from './upload/upload.module';
+import { VolunteerMemberModule } from './volunteer-member/volunteer-member.module';
 
 @Module({
   imports: [
@@ -69,6 +70,7 @@ import { UploadModule } from './upload/upload.module';
     NoticeModule,
     GalleryModule,
     CommitteeModule,
+    VolunteerMemberModule,
     DonorModule,
     FinancialReportModule,
     FounderModule,

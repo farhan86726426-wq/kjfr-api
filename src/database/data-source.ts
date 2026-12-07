@@ -7,6 +7,7 @@ import { AuditLog } from '../audit-log/entities/audit-log.entity';
 import { RefreshSession } from '../auth/entities/refresh-session.entity';
 import { BeneficiaryStory } from '../beneficiary-story/entities/beneficiary-story.entity';
 import { CommitteeMember } from '../committee/entities/committee-member.entity';
+import { VolunteerMember } from '../volunteer-member/entities/volunteer-member.entity';
 import { DonationFund } from '../donation-fund/entities/donation-fund.entity';
 import { Donation } from '../donation/entities/donation.entity';
 import { Donor } from '../donor/entities/donor.entity';
@@ -47,6 +48,7 @@ export default new DataSource({
     Notice,
     GalleryItem,
     CommitteeMember,
+    VolunteerMember,
     Donor,
     FinancialEntry,
     QardApplication,

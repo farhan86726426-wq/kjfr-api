@@ -7,6 +7,7 @@ export enum UploadFolder {
   BENEFICIARY_STORIES = 'beneficiary-stories',
   ACTIVITIES = 'activities',
   ADVISORS = 'advisors',
+  VOLUNTEER_MEMBERS = 'volunteer-members',
   PAYMENT_METHODS = 'payment-methods',
   DONATION_PROOFS = 'donation-proofs',
   GENERAL = 'general',
