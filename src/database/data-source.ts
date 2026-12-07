@@ -1,4 +1,5 @@
 import * as dotenv from 'dotenv';
+import { join } from 'node:path';
 import { DataSource } from 'typeorm';
 import { Activity } from '../activity/entities/activity.entity';
 import { AdminUser } from '../admin/entities/admin-user.entity';
@@ -58,7 +59,7 @@ export default new DataSource({
     ContactMessage,
     FounderProfile,
   ],
-  migrations: ['src/database/migrations/*{.ts,.js}'],
+  migrations: [join(__dirname, 'migrations/*{.ts,.js}')],
   synchronize: false,
   ssl: useSsl ? { rejectUnauthorized } : false,
 });

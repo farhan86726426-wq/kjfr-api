@@ -185,7 +185,7 @@ npm run test:e2e
 1. Set `NODE_ENV=production`, `COOKIE_SECURE=true`, and configure `COOKIE_SAME_SITE` (`none` if frontend & API are on different top-level domains over HTTPS, or `lax`/`strict` on subdomains/same-site).
 2. Set `TRUST_PROXY=true` when running behind a reverse proxy (Cloudflare, Nginx, Render, Railway, Cloud Run) so rate limiting and audit IP logging use the trusted client IP.
 3. Configure `CORS_ORIGINS` strictly to your production public website and admin dashboard origins.
-4. Run `npm run migration:run` using `DIRECT_URL` before rolling out new container revisions.
+4. Run `npm run migration:run:prod` using `DIRECT_URL` as a Render pre-deploy command before rolling out new container revisions. The command applies pending migrations from the compiled application and exits before the new API starts if a migration fails.
 5. Build and run via Docker:
    ```bash
    docker build -t rjf-backend .
