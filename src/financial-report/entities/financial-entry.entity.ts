@@ -6,6 +6,16 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+export const FINANCIAL_HOMEPAGE_CARD_KEYS = [
+  'qard-fund',
+  'qard-loan',
+  'humanitarian',
+  'disaster-relief',
+  'none',
+] as const;
+
+export type FinancialHomepageCardKey = (typeof FINANCIAL_HOMEPAGE_CARD_KEYS)[number];
+
 @Entity({ name: 'financial_entries' })
 export class FinancialEntry {
   @PrimaryGeneratedColumn('uuid')
@@ -28,6 +38,12 @@ export class FinancialEntry {
 
   @Column({ name: 'fund_name', type: 'varchar', length: 180 })
   fundName!: string;
+
+  @Column({ name: 'homepage_card', type: 'varchar', length: 24, default: 'none' })
+  homepageCard!: FinancialHomepageCardKey;
+
+  @Column({ name: 'beneficiary_count', type: 'integer', default: 0 })
+  beneficiaryCount!: number;
 
   @Column({ type: 'varchar', length: 120 })
   reference!: string;

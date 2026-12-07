@@ -15,13 +15,27 @@ import {
 import { ApiBearerAuth, ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { InjectRepository, TypeOrmModule } from '@nestjs/typeorm';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { Repository } from 'typeorm';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { AdminRole } from '../common/constants/roles.constant';
 import { Roles } from '../common/decorators/roles.decorator';
-import { FinancialEntry } from './entities/financial-entry.entity';
+import {
+  FINANCIAL_HOMEPAGE_CARD_KEYS,
+  FinancialEntry,
+} from './entities/financial-entry.entity';
 
 export class UpsertFinancialEntryDto {
   @IsString() @IsNotEmpty() @MaxLength(40) date!: string;
@@ -33,6 +47,9 @@ export class UpsertFinancialEntryDto {
   amount!: string;
   @IsString() @IsNotEmpty() @MaxLength(180) fundName!: string;
   @IsString() @IsNotEmpty() @MaxLength(120) reference!: string;
+  @IsOptional() @IsIn(FINANCIAL_HOMEPAGE_CARD_KEYS) homepageCard?: (typeof FINANCIAL_HOMEPAGE_CARD_KEYS)[number];
+  @Transform(({ value }) => (value === undefined || value === null || value === '' ? value : Number(value)))
+  @IsOptional() @IsInt() @Min(0) @Max(10000000) beneficiaryCount?: number;
   @IsOptional() @IsBoolean() isPublished?: boolean;
 }
 
@@ -67,6 +84,21 @@ export class FinancialReportService {
       string,
       { fundName: string; income: number; expense: number; count: number }
     >();
+    const homepageCards = new Map(
+      (['qard-fund', 'qard-loan', 'humanitarian', 'disaster-relief'] as const).map((id) => [
+        id,
+        {
+          id,
+          income: 0,
+          expense: 0,
+          balance: 0,
+          beneficiaryCount: 0,
+          incomeCount: 0,
+          expenseCount: 0,
+          entryCount: 0,
+        },
+      ]),
+    );
 
     for (const entry of entries) {
       const amt = Number(entry.amount) || 0;
@@ -75,6 +107,20 @@ export class FinancialReportService {
 
       const fundRow = fundMap.get(fund) ?? { fundName: fund, income: 0, expense: 0, count: 0 };
       fundRow.count += 1;
+
+      const card =
+        entry.homepageCard === 'none' ? undefined : homepageCards.get(entry.homepageCard);
+      if (card && entry.isPublished) {
+        card.entryCount += 1;
+        if (entry.type === 'income') {
+          card.income += amt;
+          card.incomeCount += 1;
+        } else {
+          card.expense += amt;
+          card.expenseCount += 1;
+          card.beneficiaryCount += Number(entry.beneficiaryCount) || 0;
+        }
+      }
 
       if (entry.type === 'income') {
         totalIncome += amt;
@@ -117,6 +163,15 @@ export class FinancialReportService {
       }))
       .sort((a, b) => b.income + b.expense - (a.income + a.expense));
 
+    for (const card of homepageCards.values()) {
+      card.balance = card.income - card.expense;
+    }
+    const qardFund = homepageCards.get('qard-fund');
+    const qardLoan = homepageCards.get('qard-loan');
+    if (qardFund && qardLoan) {
+      qardFund.balance += qardLoan.balance;
+    }
+
     return {
       totalIncome,
       totalExpense,
@@ -126,6 +181,7 @@ export class FinancialReportService {
       expenseBreakdown,
       incomeBreakdown,
       fundBreakdown,
+      homepageCards: Array.from(homepageCards.values()),
     };
   }
 
@@ -137,6 +193,8 @@ export class FinancialReportService {
       title: dto.title.trim(),
       amount: dto.amount,
       fundName: dto.fundName.trim(),
+      homepageCard: dto.homepageCard ?? 'none',
+      beneficiaryCount: dto.beneficiaryCount ?? 0,
       reference: dto.reference.trim(),
       isPublished: dto.isPublished ?? true,
     });
