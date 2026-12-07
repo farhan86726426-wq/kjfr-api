@@ -128,6 +128,36 @@ export class SiteSettings {
   @Column({ name: 'financial_report_button_label', type: 'varchar', length: 180, default: 'পূর্ণ আর্থিক প্রতিবেদন' })
   financialReportButtonLabel!: string;
 
+  @Column({ name: 'financial_card_1_amount', type: 'numeric', precision: 14, scale: 2, nullable: true })
+  financialCard1Amount!: string | null;
+
+  @Column({ name: 'financial_card_2_row_1_value', type: 'numeric', precision: 14, scale: 2, nullable: true })
+  financialCard2Row1Value!: string | null;
+
+  @Column({ name: 'financial_card_2_row_2_value', type: 'numeric', precision: 14, scale: 0, nullable: true })
+  financialCard2Row2Value!: string | null;
+
+  @Column({ name: 'financial_card_3_row_1_value', type: 'numeric', precision: 14, scale: 2, nullable: true })
+  financialCard3Row1Value!: string | null;
+
+  @Column({ name: 'financial_card_3_row_2_value', type: 'numeric', precision: 14, scale: 2, nullable: true })
+  financialCard3Row2Value!: string | null;
+
+  @Column({ name: 'financial_card_3_row_3_value', type: 'numeric', precision: 14, scale: 2, nullable: true })
+  financialCard3Row3Value!: string | null;
+
+  @Column({ name: 'financial_card_4_row_1_value', type: 'numeric', precision: 14, scale: 2, nullable: true })
+  financialCard4Row1Value!: string | null;
+
+  @Column({ name: 'financial_card_4_row_2_value', type: 'numeric', precision: 14, scale: 2, nullable: true })
+  financialCard4Row2Value!: string | null;
+
+  @Column({ name: 'financial_card_4_row_3_value', type: 'numeric', precision: 14, scale: 2, nullable: true })
+  financialCard4Row3Value!: string | null;
+
+  @Column({ name: 'financial_card_4_row_4_value', type: 'numeric', precision: 14, scale: 0, nullable: true })
+  financialCard4Row4Value!: string | null;
+
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   updatedAt!: Date;
 }

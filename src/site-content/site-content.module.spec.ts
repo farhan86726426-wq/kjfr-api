@@ -3,7 +3,7 @@ import { validate } from 'class-validator';
 import { UpdateSiteSettingsDto } from './site-content.module';
 
 describe('UpdateSiteSettingsDto', () => {
-  it('accepts all financial card copy fields under whitelist validation', async () => {
+  it('accepts financial card copy and amount fields under whitelist validation', async () => {
     const dto = plainToInstance(UpdateSiteSettingsDto, {
       financialCard1PrimaryLabel: 'কর্জে হাসানা তহবিল',
       financialCard1Footer: 'স্থায়ী তহবিল',
@@ -20,6 +20,16 @@ describe('UpdateSiteSettingsDto', () => {
       financialCard4Row4Label: 'মোট উপকারভোগী সদস্য',
       financialCard4Footer: 'দুর্যোগকালীন সহযোগিতা',
       financialReportButtonLabel: 'পূর্ণ আর্থিক প্রতিবেদন',
+      financialCard1Amount: 50000,
+      financialCard2Row1Value: 25000,
+      financialCard2Row2Value: 12,
+      financialCard3Row1Value: 30000,
+      financialCard3Row2Value: 10000,
+      financialCard3Row3Value: 20000,
+      financialCard4Row1Value: 40000,
+      financialCard4Row2Value: 15000,
+      financialCard4Row3Value: 25000,
+      financialCard4Row4Value: 8,
     });
 
     const errors = await validate(dto, {
@@ -28,5 +38,22 @@ describe('UpdateSiteSettingsDto', () => {
     });
 
     expect(errors).toHaveLength(0);
+  });
+
+  it('rejects negative financial card amounts and fractional member counts', async () => {
+    const dto = plainToInstance(UpdateSiteSettingsDto, {
+      financialCard1Amount: -1,
+      financialCard2Row2Value: 1.5,
+    });
+
+    const errors = await validate(dto, {
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    });
+
+    expect(errors.map(({ property }) => property)).toEqual([
+      'financialCard1Amount',
+      'financialCard2Row2Value',
+    ]);
   });
 });

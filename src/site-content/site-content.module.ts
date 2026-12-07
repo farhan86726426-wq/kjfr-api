@@ -22,8 +22,10 @@ import {
   IsIn,
   IsInt,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
   Min,
 } from 'class-validator';
@@ -79,6 +81,16 @@ export class UpdateSiteSettingsDto {
   @IsOptional() @IsString() @MaxLength(180) financialCard4Row4Label?: string;
   @IsOptional() @IsString() @MaxLength(180) financialCard4Footer?: string;
   @IsOptional() @IsString() @MaxLength(180) financialReportButtonLabel?: string;
+  @IsOptional() @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(999999999999.99) financialCard1Amount?: number | null;
+  @IsOptional() @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(999999999999.99) financialCard2Row1Value?: number | null;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(2147483647) financialCard2Row2Value?: number | null;
+  @IsOptional() @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(999999999999.99) financialCard3Row1Value?: number | null;
+  @IsOptional() @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(999999999999.99) financialCard3Row2Value?: number | null;
+  @IsOptional() @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(999999999999.99) financialCard3Row3Value?: number | null;
+  @IsOptional() @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(999999999999.99) financialCard4Row1Value?: number | null;
+  @IsOptional() @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(999999999999.99) financialCard4Row2Value?: number | null;
+  @IsOptional() @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(999999999999.99) financialCard4Row3Value?: number | null;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(2147483647) financialCard4Row4Value?: number | null;
 }
 
 export class UpsertSiteContentItemDto {
