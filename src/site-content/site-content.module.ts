@@ -64,6 +64,21 @@ export class UpdateSiteSettingsDto {
   @IsOptional() @IsString() @MaxLength(512) facebookUrl?: string | null;
   @IsOptional() @IsString() @MaxLength(512) youtubeUrl?: string | null;
   @IsOptional() @IsString() @MaxLength(2000) footerDescription?: string | null;
+  @IsOptional() @IsString() @MaxLength(180) financialCard1PrimaryLabel?: string;
+  @IsOptional() @IsString() @MaxLength(180) financialCard1Footer?: string;
+  @IsOptional() @IsString() @MaxLength(180) financialCard2Row1Label?: string;
+  @IsOptional() @IsString() @MaxLength(180) financialCard2Row2Label?: string;
+  @IsOptional() @IsString() @MaxLength(180) financialCard2Footer?: string;
+  @IsOptional() @IsString() @MaxLength(180) financialCard3Row1Label?: string;
+  @IsOptional() @IsString() @MaxLength(180) financialCard3Row2Label?: string;
+  @IsOptional() @IsString() @MaxLength(180) financialCard3Row3Label?: string;
+  @IsOptional() @IsString() @MaxLength(180) financialCard3Footer?: string;
+  @IsOptional() @IsString() @MaxLength(180) financialCard4Row1Label?: string;
+  @IsOptional() @IsString() @MaxLength(180) financialCard4Row2Label?: string;
+  @IsOptional() @IsString() @MaxLength(180) financialCard4Row3Label?: string;
+  @IsOptional() @IsString() @MaxLength(180) financialCard4Row4Label?: string;
+  @IsOptional() @IsString() @MaxLength(180) financialCard4Footer?: string;
+  @IsOptional() @IsString() @MaxLength(180) financialReportButtonLabel?: string;
 }
 
 export class UpsertSiteContentItemDto {

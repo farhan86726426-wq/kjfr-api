@@ -83,6 +83,51 @@ export class SiteSettings {
   @Column({ name: 'footer_description', type: 'text', nullable: true })
   footerDescription!: string | null;
 
+  @Column({ name: 'financial_card_1_primary_label', type: 'varchar', length: 180, default: 'কর্জে হাসানা তহবিল' })
+  financialCard1PrimaryLabel!: string;
+
+  @Column({ name: 'financial_card_1_footer', type: 'varchar', length: 180, default: 'স্থায়ী তহবিল' })
+  financialCard1Footer!: string;
+
+  @Column({ name: 'financial_card_2_row_1_label', type: 'varchar', length: 180, default: 'কর্জে হাসানা বিতরণ ঋণ' })
+  financialCard2Row1Label!: string;
+
+  @Column({ name: 'financial_card_2_row_2_label', type: 'varchar', length: 180, default: 'মোট সহায়তাপ্রাপ্ত পরিবার' })
+  financialCard2Row2Label!: string;
+
+  @Column({ name: 'financial_card_2_footer', type: 'varchar', length: 180, default: 'কর্জে হাসানা তহবিলে অবদান' })
+  financialCard2Footer!: string;
+
+  @Column({ name: 'financial_card_3_row_1_label', type: 'varchar', length: 180, default: 'কর্জে হাসানা মোট তহবিল' })
+  financialCard3Row1Label!: string;
+
+  @Column({ name: 'financial_card_3_row_2_label', type: 'varchar', length: 180, default: 'বিতরণকৃত ঋণ' })
+  financialCard3Row2Label!: string;
+
+  @Column({ name: 'financial_card_3_row_3_label', type: 'varchar', length: 180, default: 'বর্তমান অবশিষ্ট তহবিল' })
+  financialCard3Row3Label!: string;
+
+  @Column({ name: 'financial_card_3_footer', type: 'varchar', length: 180, default: 'সাধারণ মানবিক সহায়তা' })
+  financialCard3Footer!: string;
+
+  @Column({ name: 'financial_card_4_row_1_label', type: 'varchar', length: 180, default: 'মোট দুর্যোগ সহায়তা তহবিল' })
+  financialCard4Row1Label!: string;
+
+  @Column({ name: 'financial_card_4_row_2_label', type: 'varchar', length: 180, default: 'মোট বিতরণকৃত তহবিল' })
+  financialCard4Row2Label!: string;
+
+  @Column({ name: 'financial_card_4_row_3_label', type: 'varchar', length: 180, default: 'বর্তমান অবশিষ্ট তহবিল' })
+  financialCard4Row3Label!: string;
+
+  @Column({ name: 'financial_card_4_row_4_label', type: 'varchar', length: 180, default: 'মোট উপকারভোগী সদস্য' })
+  financialCard4Row4Label!: string;
+
+  @Column({ name: 'financial_card_4_footer', type: 'varchar', length: 180, default: 'দুর্যোগকালীন সহযোগিতা' })
+  financialCard4Footer!: string;
+
+  @Column({ name: 'financial_report_button_label', type: 'varchar', length: 180, default: 'পূর্ণ আর্থিক প্রতিবেদন' })
+  financialReportButtonLabel!: string;
+
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   updatedAt!: Date;
 }
