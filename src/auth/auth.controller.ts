@@ -64,6 +64,7 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @SkipCsrf()
   @Throttle({ default: { limit: 20, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiCookieAuth()

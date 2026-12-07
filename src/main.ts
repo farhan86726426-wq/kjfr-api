@@ -2,6 +2,7 @@ import { Logger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
+import { DataSource } from 'typeorm';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as cookieParser from 'cookie-parser';
 import * as express from 'express';
@@ -14,6 +15,17 @@ async function bootstrap(): Promise<void> {
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService = app.get(ConfigService);
+
+  try {
+    const pendingMigrations = await app.get(DataSource).showMigrations();
+    if (pendingMigrations) {
+      logger.warn(
+        'Production database has pending migrations. Run `npm run migration:run:prod` with DIRECT_URL before deploying schema-dependent features.',
+      );
+    }
+  } catch (error) {
+    logger.error('Could not check database migration status during startup.', error);
+  }
 
   if (configService.get<boolean>('trustProxy', false)) {
     app.set('trust proxy', 1);
