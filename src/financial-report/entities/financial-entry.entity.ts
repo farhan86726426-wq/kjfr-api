@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -26,6 +27,10 @@ export type FinancialTransactionCardKey =
 export type FinancialHomepageCardKey = (typeof FINANCIAL_HOMEPAGE_CARD_KEYS)[number];
 
 @Entity({ name: 'financial_entries' })
+@Index('uq_financial_entries_source_qard_application_id', ['sourceQardApplicationId'], {
+  unique: true,
+  where: '"source_qard_application_id" IS NOT NULL',
+})
 export class FinancialEntry {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -53,6 +58,9 @@ export class FinancialEntry {
 
   @Column({ name: 'beneficiary_count', type: 'integer', default: 0 })
   beneficiaryCount!: number;
+
+  @Column({ name: 'source_qard_application_id', type: 'uuid', nullable: true })
+  sourceQardApplicationId!: string | null;
 
   @Column({ type: 'varchar', length: 120 })
   reference!: string;

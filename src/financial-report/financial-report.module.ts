@@ -217,6 +217,11 @@ export class FinancialReportService {
     }
     const existing = await this.repo.findOne({ where: { id } });
     if (!existing) throw new NotFoundException('Financial entry not found');
+    if (existing.sourceQardApplicationId) {
+      throw new BadRequestException(
+        'This financial entry is managed by its Qard application.',
+      );
+    }
     Object.assign(existing, dto);
     return this.repo.save(existing);
   }
@@ -224,6 +229,11 @@ export class FinancialReportService {
   async remove(id: string): Promise<void> {
     const existing = await this.repo.findOne({ where: { id } });
     if (!existing) throw new NotFoundException('Financial entry not found');
+    if (existing.sourceQardApplicationId) {
+      throw new BadRequestException(
+        'This financial entry is managed by its Qard application.',
+      );
+    }
     await this.repo.remove(existing);
   }
 }

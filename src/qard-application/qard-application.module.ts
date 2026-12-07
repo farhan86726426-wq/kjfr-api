@@ -29,7 +29,8 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
+import { FinancialEntry } from '../financial-report/entities/financial-entry.entity';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { AdminRole } from '../common/constants/roles.constant';
@@ -97,6 +98,7 @@ export class QardApplicationService {
   constructor(
     @InjectRepository(QardApplication)
     private readonly repo: Repository<QardApplication>,
+    private readonly dataSource: DataSource,
   ) {}
 
   findAllAdmin(): Promise<QardApplication[]> {
@@ -173,57 +175,80 @@ export class QardApplicationService {
   }
 
   async updateStatus(id: string, dto: UpdateQardStatusDto): Promise<QardApplication> {
-    const existing = await this.repo.findOne({ where: { id } });
-    if (!existing) throw new NotFoundException('Qard application not found');
-    if (dto.status) {
-      existing.status = dto.status;
-    }
-    if (dto.applicationStatus) {
-      existing.applicationStatus = dto.applicationStatus;
-      if (dto.applicationStatus === 'approved' || dto.applicationStatus === 'disbursed' || dto.applicationStatus === 'completed') {
-        existing.status = 'APPROVED';
-      } else if (dto.applicationStatus === 'rejected') {
-        existing.status = 'REJECTED';
-      } else {
-        existing.status = 'PENDING';
+    return this.dataSource.transaction(async (manager) => {
+      const applications = manager.getRepository(QardApplication);
+      const entries = manager.getRepository(FinancialEntry);
+      const existing = await applications.findOne({
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!existing) throw new NotFoundException('Qard application not found');
+      if (dto.status) existing.status = dto.status;
+      if (dto.applicationStatus) {
+        existing.applicationStatus = dto.applicationStatus;
+        if (['approved', 'disbursed', 'completed'].includes(dto.applicationStatus)) {
+          existing.status = 'APPROVED';
+        } else if (dto.applicationStatus === 'rejected') {
+          existing.status = 'REJECTED';
+        } else {
+          existing.status = 'PENDING';
+        }
       }
-    }
-    const nullableTextFields = [
-      'adminNotes',
-      'verifiedBy',
-      'approvedBy',
-      'approvalRemarks',
-      'verifierSignature',
-      'officerSignature',
-      'approverSignature',
-      'finalApprovalSignature',
-      'specialConditions',
-      'disbursementDate',
-      'verificationDate',
-      'approvalDate',
-      'signatureDate',
-    ] as const;
-    nullableTextFields.forEach((field) => {
-      if (dto[field as keyof UpdateQardStatusDto] !== undefined) {
-        (existing as unknown as Record<string, unknown>)[field] =
-          dto[field as keyof UpdateQardStatusDto];
+      const nullableTextFields = [
+        'adminNotes', 'verifiedBy', 'approvedBy', 'approvalRemarks',
+        'verifierSignature', 'officerSignature', 'approverSignature',
+        'finalApprovalSignature', 'specialConditions', 'disbursementDate',
+        'verificationDate', 'approvalDate', 'signatureDate',
+      ] as const;
+      nullableTextFields.forEach((field) => {
+        if (dto[field as keyof UpdateQardStatusDto] !== undefined) {
+          (existing as unknown as Record<string, unknown>)[field] =
+            dto[field as keyof UpdateQardStatusDto];
+        }
+      });
+      if (dto.approvedLoanAmount !== undefined) {
+        existing.approvedLoanAmount =
+          dto.approvedLoanAmount == null ? null : String(dto.approvedLoanAmount);
       }
+      if (dto.monthlyInstallment !== undefined) {
+        existing.monthlyInstallment =
+          dto.monthlyInstallment == null ? null : String(dto.monthlyInstallment);
+      }
+      if (dto.repaymentPeriod !== undefined) {
+        existing.repaymentPeriod = dto.repaymentPeriod ?? null;
+      }
+
+      const saved = await applications.save(existing);
+      const linkedEntry = await entries.findOne({
+        where: { sourceQardApplicationId: saved.id },
+      });
+      const approvedAmount = Number(saved.approvedLoanAmount);
+      if (saved.status === 'APPROVED') {
+        if (!Number.isFinite(approvedAmount) || approvedAmount <= 0) {
+          throw new BadRequestException(
+            'Enter a positive approved loan amount before approving this application.',
+          );
+        }
+        const financialEntry = linkedEntry ?? entries.create();
+        Object.assign(financialEntry, {
+          date: saved.disbursementDate ?? saved.approvalDate ?? saved.applicationDate,
+          type: 'expense' as const,
+          category: 'কর্জে হাসানা ঋণ বিতরণ',
+          title: 'অনুমোদিত কর্জে হাসানা ঋণ বিতরণ',
+          amount: String(saved.approvedLoanAmount),
+          fundName: 'কর্জে হাসানা তহবিল',
+          homepageCard: 'qard-loan' as const,
+          beneficiaryCount: 1,
+          sourceQardApplicationId: saved.id,
+          reference: saved.applicationNumber,
+          isPublished: true,
+        });
+        await entries.save(financialEntry);
+      } else if (linkedEntry) {
+        await entries.remove(linkedEntry);
+      }
+      return saved;
     });
-    if (dto.approvedLoanAmount !== undefined) {
-      existing.approvedLoanAmount =
-        dto.approvedLoanAmount == null ? null : String(dto.approvedLoanAmount);
-    }
-    if (dto.monthlyInstallment !== undefined) {
-      existing.monthlyInstallment =
-        dto.monthlyInstallment == null ? null : String(dto.monthlyInstallment);
-    }
-    if (dto.repaymentPeriod !== undefined) {
-      existing.repaymentPeriod = dto.repaymentPeriod ?? null;
-    }
-    if (dto.adminNotes !== undefined) {
-      existing.adminNotes = dto.adminNotes;
-    }
-    return this.repo.save(existing);
   }
 
   async remove(id: string): Promise<void> {
@@ -294,7 +319,7 @@ export class AdminQardApplicationController {
 }
 
 @Module({
-  imports: [TypeOrmModule.forFeature([QardApplication])],
+  imports: [TypeOrmModule.forFeature([QardApplication, FinancialEntry])],
   controllers: [PublicQardApplicationController, AdminQardApplicationController],
   providers: [QardApplicationService],
 })

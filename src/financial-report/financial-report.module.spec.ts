@@ -13,6 +13,7 @@ function createEntry(overrides: Partial<FinancialEntry>): FinancialEntry {
     fundName: 'সাধারণ তহবিল',
     homepageCard: 'none',
     beneficiaryCount: 0,
+    sourceQardApplicationId: null,
     reference: 'REF-1',
     isPublished: true,
     createdAt: new Date('2026-01-01T00:00:00Z'),
