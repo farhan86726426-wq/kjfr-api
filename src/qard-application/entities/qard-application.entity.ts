@@ -23,6 +23,9 @@ export class QardApplication {
   @Column({ name: 'applicant_name', type: 'varchar', length: 160 })
   applicantName!: string;
 
+  @Column({ name: 'applicant_father_name', type: 'varchar', length: 160, nullable: true })
+  applicantFatherName!: string | null;
+
   @Column({ name: 'applicant_phone', type: 'varchar', length: 30 })
   applicantPhone!: string;
 
@@ -59,6 +62,9 @@ export class QardApplication {
   @Column({ name: 'repayment_period', type: 'integer', nullable: true })
   repaymentPeriod!: number | null;
 
+  @Column({ name: 'repayment_duration', type: 'varchar', length: 40, nullable: true })
+  repaymentDuration!: string | null;
+
   @Column({ name: 'business_description', type: 'text', nullable: true })
   businessDescription!: string | null;
 
@@ -67,6 +73,30 @@ export class QardApplication {
 
   @Column({ name: 'nominee_name', type: 'varchar', length: 160 })
   nomineeName!: string;
+
+  @Column({ name: 'guarantor_name', type: 'varchar', length: 160, nullable: true })
+  guarantorName!: string | null;
+
+  @Column({ name: 'guarantor_father_name', type: 'varchar', length: 160, nullable: true })
+  guarantorFatherName!: string | null;
+
+  @Column({ name: 'guarantor_phone', type: 'varchar', length: 30, nullable: true })
+  guarantorPhone!: string | null;
+
+  @Column({ name: 'guarantor_nid', type: 'varchar', length: 30, nullable: true })
+  guarantorNid!: string | null;
+
+  @Column({ name: 'guarantor_occupation', type: 'varchar', length: 160, nullable: true })
+  guarantorOccupation!: string | null;
+
+  @Column({ name: 'guarantor_relation', type: 'varchar', length: 40, nullable: true })
+  guarantorRelation!: string | null;
+
+  @Column({ name: 'guarantor_address', type: 'text', nullable: true })
+  guarantorAddress!: string | null;
+
+  @Column({ name: 'guarantor_photo', type: 'varchar', length: 1024, nullable: true })
+  guarantorPhoto!: string | null;
 
   @Column({ name: 'nominee_phone', type: 'varchar', length: 30 })
   nomineePhone!: string;
@@ -101,6 +131,15 @@ export class QardApplication {
   @Column({ name: 'nominee_consent', type: 'boolean', default: false })
   nomineeConsent!: boolean;
 
+  @Column({ name: 'guarantor_repayment_consent', type: 'boolean', default: false })
+  guarantorRepaymentConsent!: boolean;
+
+  @Column({ name: 'guarantor_information_consent', type: 'boolean', default: false })
+  guarantorInformationConsent!: boolean;
+
+  @Column({ name: 'guarantor_cooperation_consent', type: 'boolean', default: false })
+  guarantorCooperationConsent!: boolean;
+
   @Column({ type: 'text', nullable: true })
   declaration!: string | null;
 
@@ -127,6 +166,9 @@ export class QardApplication {
 
   @Column({ name: 'nominee_signature', type: 'varchar', length: 1024, nullable: true })
   nomineeSignature!: string | null;
+
+  @Column({ name: 'guarantor_signature', type: 'varchar', length: 1024, nullable: true })
+  guarantorSignature!: string | null;
 
   @Column({ name: 'verifier_signature', type: 'varchar', length: 1024, nullable: true })
   verifierSignature!: string | null;

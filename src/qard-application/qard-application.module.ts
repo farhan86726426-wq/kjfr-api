@@ -41,6 +41,7 @@ import { SiteSettings } from '../site-content/entities/site-content.entity';
 
 export class CreateQardApplicationDto {
   @IsString() @IsNotEmpty() @MaxLength(160) applicantName!: string;
+  @IsString() @IsNotEmpty() @MaxLength(160) applicantFatherName!: string;
   @IsString() @IsNotEmpty() @MaxLength(30) applicantPhone!: string;
   @IsString() @IsNotEmpty() @MaxLength(30) applicantNid!: string;
   @IsOptional() @IsString() @MaxLength(160) occupation?: string | null;
@@ -52,24 +53,26 @@ export class CreateQardApplicationDto {
   @Matches(/^\d+(\.\d{1,2})?$/)
   requestedLoanAmount!: string;
   @IsString() @IsNotEmpty() @MaxLength(160) loanPurpose!: string;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) repaymentPeriod?: number | null;
+  @IsIn(['৫-১০ দিন', '৫-১৫ দিন', '৫-৩০ দিন', '৩ মাস', '১০০ দিন', '৬ মাস']) repaymentDuration!: string;
   @IsOptional() @IsString() @MaxLength(2000) businessDescription?: string | null;
   @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) disbursementDate?: string | null;
-  @IsString() @IsNotEmpty() @MaxLength(160) nomineeName!: string;
-  @IsString() @IsNotEmpty() @MaxLength(30) nomineePhone!: string;
-  @IsString() @IsNotEmpty() @MaxLength(30) nomineeNid!: string;
-  @IsOptional() @IsString() @MaxLength(160) nomineeOccupation?: string | null;
-  @IsString() @IsNotEmpty() @MaxLength(40) nomineeRelation!: string;
-  @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) nomineeDateOfBirth?: string | null;
-  @IsString() @IsNotEmpty() @MaxLength(1000) nomineeAddress!: string;
-  @IsOptional() @IsString() @MaxLength(1024) nomineePhoto?: string | null;
+  @IsString() @IsNotEmpty() @MaxLength(160) guarantorName!: string;
+  @IsString() @IsNotEmpty() @MaxLength(160) guarantorFatherName!: string;
+  @IsString() @IsNotEmpty() @MaxLength(30) guarantorPhone!: string;
+  @IsString() @IsNotEmpty() @MaxLength(30) guarantorNid!: string;
+  @IsOptional() @IsString() @MaxLength(160) guarantorOccupation?: string | null;
+  @IsString() @IsNotEmpty() @MaxLength(40) guarantorRelation!: string;
+  @IsString() @IsNotEmpty() @MaxLength(1000) guarantorAddress!: string;
+  @IsOptional() @IsString() @MaxLength(1024) guarantorPhoto?: string | null;
   @IsOptional() @IsString() @MaxLength(1000) loanTerms?: string | null;
   @IsOptional() @IsString() @MaxLength(2000) specialConditions?: string | null;
   @IsBoolean() applicantConsent!: boolean;
-  @IsBoolean() nomineeConsent!: boolean;
+  @IsBoolean() guarantorRepaymentConsent!: boolean;
+  @IsBoolean() guarantorInformationConsent!: boolean;
+  @IsBoolean() guarantorCooperationConsent!: boolean;
   @IsOptional() @IsString() @MaxLength(2000) declaration?: string | null;
   @IsOptional() @IsString() @MaxLength(1024) applicantSignature?: string | null;
-  @IsOptional() @IsString() @MaxLength(1024) nomineeSignature?: string | null;
+  @IsOptional() @IsString() @MaxLength(1024) guarantorSignature?: string | null;
   @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) signatureDate?: string | null;
 }
 
@@ -109,9 +112,14 @@ export class QardApplicationService {
   }
 
   async create(dto: CreateQardApplicationDto): Promise<QardApplication> {
-    if (!dto.applicantConsent || !dto.nomineeConsent) {
+    if (
+      !dto.applicantConsent ||
+      !dto.guarantorRepaymentConsent ||
+      !dto.guarantorInformationConsent ||
+      !dto.guarantorCooperationConsent
+    ) {
       throw new BadRequestException(
-        'Both applicant and nominee consent are required',
+        'Applicant and guarantor consents are required',
       );
     }
 
@@ -127,6 +135,7 @@ export class QardApplicationService {
       applicationNumber,
       applicationDate,
       applicantName: dto.applicantName.trim(),
+      applicantFatherName: dto.applicantFatherName.trim(),
       applicantPhone: dto.applicantPhone.trim(),
       applicantNid: dto.applicantNid.trim(),
       occupation: dto.occupation?.trim() || null,
@@ -136,24 +145,37 @@ export class QardApplicationService {
       applicantPhoto: dto.applicantPhoto?.trim() || null,
       requestedLoanAmount: dto.requestedLoanAmount,
       loanPurpose: dto.loanPurpose.trim(),
-      repaymentPeriod: dto.repaymentPeriod ?? null,
+      repaymentPeriod: null,
+      repaymentDuration: dto.repaymentDuration,
       businessDescription: dto.businessDescription?.trim() || null,
       disbursementDate: dto.disbursementDate ?? null,
-      nomineeName: dto.nomineeName.trim(),
-      nomineePhone: dto.nomineePhone.trim(),
-      nomineeNid: dto.nomineeNid.trim(),
-      nomineeOccupation: dto.nomineeOccupation?.trim() || null,
-      nomineeRelation: dto.nomineeRelation.trim(),
-      nomineeDateOfBirth: dto.nomineeDateOfBirth ?? null,
-      nomineeAddress: dto.nomineeAddress.trim(),
-      nomineePhoto: dto.nomineePhoto?.trim() || null,
+      nomineeName: dto.guarantorName.trim(),
+      nomineePhone: dto.guarantorPhone.trim(),
+      nomineeNid: dto.guarantorNid.trim(),
+      nomineeOccupation: dto.guarantorOccupation?.trim() || null,
+      nomineeRelation: dto.guarantorRelation.trim(),
+      nomineeDateOfBirth: null,
+      nomineeAddress: dto.guarantorAddress.trim(),
+      nomineePhoto: dto.guarantorPhoto?.trim() || null,
+      guarantorName: dto.guarantorName.trim(),
+      guarantorFatherName: dto.guarantorFatherName.trim(),
+      guarantorPhone: dto.guarantorPhone.trim(),
+      guarantorNid: dto.guarantorNid.trim(),
+      guarantorOccupation: dto.guarantorOccupation?.trim() || null,
+      guarantorRelation: dto.guarantorRelation.trim(),
+      guarantorAddress: dto.guarantorAddress.trim(),
+      guarantorPhoto: dto.guarantorPhoto?.trim() || null,
       loanTerms: policy?.qardLoanTerms?.trim() || null,
       specialConditions: policy?.qardSpecialConditions?.trim() || null,
       applicantConsent: dto.applicantConsent,
-      nomineeConsent: dto.nomineeConsent,
+      nomineeConsent: dto.guarantorRepaymentConsent,
+      guarantorRepaymentConsent: dto.guarantorRepaymentConsent,
+      guarantorInformationConsent: dto.guarantorInformationConsent,
+      guarantorCooperationConsent: dto.guarantorCooperationConsent,
       declaration: policy?.qardDeclaration?.trim() || null,
       applicantSignature: dto.applicantSignature?.trim() || null,
-      nomineeSignature: dto.nomineeSignature?.trim() || null,
+      nomineeSignature: dto.guarantorSignature?.trim() || null,
+      guarantorSignature: dto.guarantorSignature?.trim() || null,
       signatureDate: dto.signatureDate ?? null,
       applicationStatus: 'pending',
       status: 'PENDING',
