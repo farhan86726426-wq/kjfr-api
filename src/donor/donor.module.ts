@@ -25,6 +25,9 @@ import {
   Matches,
   MaxLength,
   Min,
+  ArrayMaxSize,
+  ArrayUnique,
+  IsUUID,
 } from 'class-validator';
 import { Repository } from 'typeorm';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -51,6 +54,13 @@ export class UpsertDonorDto {
   @IsOptional() @IsBoolean() isPublished?: boolean;
 }
 
+export class SetHomepageFeaturedDonorsDto {
+  @IsUUID('4', { each: true })
+  @ArrayUnique()
+  @ArrayMaxSize(4)
+  donorIds!: string[];
+}
+
 @Injectable()
 export class DonorService {
   constructor(
@@ -67,6 +77,25 @@ export class DonorService {
 
   findAllAdmin(): Promise<Donor[]> {
     return this.repo.find({ order: { displayOrder: 'ASC', createdAt: 'DESC' } });
+  }
+
+  async setHomepageFeatured(donorIds: string[]): Promise<void> {
+    const published = await this.repo.find({ where: { isPublished: true } });
+    const publishedIds = new Set(published.map((donor) => donor.id));
+    if (donorIds.some((id) => !publishedIds.has(id))) {
+      throw new NotFoundException('Selected donors must exist and be published');
+    }
+    await this.repo.manager.transaction(async (manager) => {
+      await manager
+        .createQueryBuilder()
+        .update(Donor)
+        .set({ homepageFeaturedOrder: null })
+        .where('homepage_featured_order IS NOT NULL')
+        .execute();
+      for (const [index, id] of donorIds.entries()) {
+        await manager.update(Donor, id, { homepageFeaturedOrder: index + 1 });
+      }
+    });
   }
 
   create(dto: UpsertDonorDto): Promise<Donor> {
@@ -124,6 +153,12 @@ export class AdminDonorController {
   @Get()
   async list() {
     return { message: 'Donors retrieved successfully', data: await this.service.findAllAdmin() };
+  }
+
+  @Patch('homepage-featured')
+  async setHomepageFeatured(@Body() dto: SetHomepageFeaturedDonorsDto) {
+    await this.service.setHomepageFeatured(dto.donorIds);
+    return { message: 'Homepage featured donors updated successfully', data: null };
   }
 
   @Post()

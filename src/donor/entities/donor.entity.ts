@@ -50,6 +50,9 @@ export class Donor {
   @Column({ name: 'display_order', type: 'integer', default: 0 })
   displayOrder!: number;
 
+  @Column({ name: 'homepage_featured_order', type: 'smallint', nullable: true })
+  homepageFeaturedOrder!: number | null;
+
   @Column({ name: 'is_published', type: 'boolean', default: true })
   isPublished!: boolean;
 
