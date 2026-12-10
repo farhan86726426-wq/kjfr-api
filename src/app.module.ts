@@ -29,6 +29,7 @@ import { NoticeModule } from './notice/notice.module';
 import { PaymentMethodModule } from './payment-method/payment-method.module';
 import { PartnerOrganizationModule } from './partner-organization/partner-organization.module';
 import { QardApplicationModule } from './qard-application/qard-application.module';
+import { QardBeneficiaryModule } from './qard-beneficiary/qard-beneficiary.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { SiteContentModule } from './site-content/site-content.module';
 import { UploadModule } from './upload/upload.module';
@@ -75,6 +76,7 @@ import { VolunteerMemberModule } from './volunteer-member/volunteer-member.modul
     FinancialReportModule,
     FounderModule,
     QardApplicationModule,
+    QardBeneficiaryModule,
     SiteContentModule,
     UploadModule,
     DashboardModule,
