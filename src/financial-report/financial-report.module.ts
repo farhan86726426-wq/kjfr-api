@@ -168,11 +168,6 @@ export class FinancialReportService {
     for (const card of homepageCards.values()) {
       card.balance = card.income - card.expense;
     }
-    const qardFund = homepageCards.get('qard-fund');
-    const qardLoan = homepageCards.get('qard-loan');
-    if (qardFund && qardLoan) {
-      qardFund.balance += qardLoan.balance;
-    }
     return {
       totalIncome,
       totalExpense,
@@ -229,9 +224,9 @@ export class FinancialReportService {
   async remove(id: string): Promise<void> {
     const existing = await this.repo.findOne({ where: { id } });
     if (!existing) throw new NotFoundException('Financial entry not found');
-    if (existing.sourceQardApplicationId) {
+    if (existing.sourceQardApplicationId && existing.type !== 'expense') {
       throw new BadRequestException(
-        'This financial entry is managed by its Qard application.',
+        'Only linked Qard expense entries can be deleted from the financial report.',
       );
     }
     await this.repo.remove(existing);

@@ -23,7 +23,7 @@ function createEntry(overrides: Partial<FinancialEntry>): FinancialEntry {
 }
 
 describe('FinancialReportService', () => {
-  it('builds published homepage totals and deducts Qard loan disbursements from the fund balance', async () => {
+  it('keeps Qard loan disbursements separate from the Qard fund balance', async () => {
     const entries = [
       createEntry({
         type: 'income',
@@ -66,7 +66,7 @@ describe('FinancialReportService', () => {
     const qardFund = summary.homepageCards.find((card) => card.id === 'qard-fund');
     const qardLoan = summary.homepageCards.find((card) => card.id === 'qard-loan');
 
-    expect(qardFund?.balance).toBe(850);
+    expect(qardFund?.balance).toBe(1000);
     expect(qardLoan).toMatchObject({
       income: 50,
       expense: 200,
@@ -75,5 +75,24 @@ describe('FinancialReportService', () => {
       entryCount: 2,
     });
     expect(summary.totalExpense).toBe(800);
+  });
+
+  it('hard-deletes an expense linked to a Qard application', async () => {
+    const entry = createEntry({
+      type: 'expense',
+      homepageCard: 'qard-loan',
+      sourceQardApplicationId: 'application-id',
+    });
+    const repo = {
+      findOne: jest.fn().mockResolvedValue(entry),
+      remove: jest.fn().mockResolvedValue(entry),
+    };
+    const service = new FinancialReportService(
+      repo as unknown as Repository<FinancialEntry>,
+    );
+
+    await service.remove(entry.id);
+
+    expect(repo.remove).toHaveBeenCalledWith(entry);
   });
 });
