@@ -33,7 +33,6 @@ import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { RolesGuard } from "../auth/guards/roles.guard";
 import { AdminRole } from "../common/constants/roles.constant";
 import { Roles } from "../common/decorators/roles.decorator";
-import { Donor } from "../donor/entities/donor.entity";
 import {
   FINANCIAL_TRANSACTION_CARD_KEYS,
   FinancialEntry,
@@ -75,8 +74,6 @@ export class FinancialReportService {
   constructor(
     @InjectRepository(FinancialEntry)
     private readonly repo: Repository<FinancialEntry>,
-    @InjectRepository(Donor)
-    private readonly donorRepo: Repository<Donor>,
   ) {}
 
   findPublic(): Promise<FinancialEntry[]> {
@@ -91,14 +88,9 @@ export class FinancialReportService {
   }
 
   async getSummary(publicOnly = false) {
-    const [entries, donors] = await Promise.all([
-      publicOnly ? this.findPublic() : this.findAllAdmin(),
-      this.donorRepo.find({ select: { contributionAmount: true } }),
-    ]);
-    const donorContributions = donors.reduce(
-      (total, donor) => total + (Number(donor.contributionAmount) || 0),
-      0,
-    );
+    const entries = publicOnly
+      ? await this.findPublic()
+      : await this.findAllAdmin();
     let totalIncome = 0;
     let totalExpense = 0;
     let incomeCount = 0;
@@ -213,11 +205,6 @@ export class FinancialReportService {
         balance: f.income - f.expense,
       }))
       .sort((a, b) => b.income + b.expense - (a.income + a.expense));
-
-    const qardFund = homepageCards.get("qard-fund");
-    if (qardFund) {
-      qardFund.income += donorContributions;
-    }
 
     for (const card of homepageCards.values()) {
       card.balance = card.income - card.expense;
@@ -364,7 +351,7 @@ export class AdminFinancialReportController {
 }
 
 @Module({
-  imports: [TypeOrmModule.forFeature([FinancialEntry, Donor])],
+  imports: [TypeOrmModule.forFeature([FinancialEntry])],
   controllers: [
     PublicFinancialReportController,
     AdminFinancialReportController,

@@ -1,5 +1,4 @@
 import { Repository } from 'typeorm';
-import { Donor } from '../donor/entities/donor.entity';
 import { FinancialEntry } from './entities/financial-entry.entity';
 import { FinancialReportService } from './financial-report.module';
 
@@ -59,12 +58,8 @@ describe('FinancialReportService', () => {
     const repo = {
       find: jest.fn().mockResolvedValue(entries),
     };
-    const donorRepo = {
-      find: jest.fn().mockResolvedValue([]),
-    };
     const service = new FinancialReportService(
       repo as unknown as Repository<FinancialEntry>,
-      donorRepo as unknown as Repository<Donor>,
     );
 
     const summary = await service.getSummary();
@@ -92,49 +87,12 @@ describe('FinancialReportService', () => {
       findOne: jest.fn().mockResolvedValue(entry),
       remove: jest.fn().mockResolvedValue(entry),
     };
-    const donorRepo = {
-      find: jest.fn().mockResolvedValue([]),
-    };
     const service = new FinancialReportService(
       repo as unknown as Repository<FinancialEntry>,
-      donorRepo as unknown as Repository<Donor>,
     );
 
     await service.remove(entry.id);
 
     expect(repo.remove).toHaveBeenCalledWith(entry);
-  });
-
-  it('adds donor contribution amounts to the Qard fund total', async () => {
-    const entries = [
-      createEntry({
-        type: 'income',
-        amount: '1000',
-        homepageCard: 'qard-fund',
-      }),
-    ];
-    const repo = {
-      find: jest.fn().mockResolvedValue(entries),
-    };
-    const donorRepo = {
-      find: jest.fn().mockResolvedValue([
-        { contributionAmount: '2500.00' },
-        { contributionAmount: '1250.50' },
-        { contributionAmount: null },
-      ]),
-    };
-    const service = new FinancialReportService(
-      repo as unknown as Repository<FinancialEntry>,
-      donorRepo as unknown as Repository<Donor>,
-    );
-
-    const summary = await service.getSummary(true);
-    const qardFund = summary.homepageCards.find((card) => card.id === 'qard-fund');
-
-    expect(donorRepo.find).toHaveBeenCalledWith({
-      select: { contributionAmount: true },
-    });
-    expect(qardFund?.income).toBe(4750.5);
-    expect(qardFund?.balance).toBe(4750.5);
   });
 });
