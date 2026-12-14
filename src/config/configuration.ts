@@ -65,6 +65,8 @@ export default (): AppConfiguration => {
         frontendUrl,
         adminFrontendUrl,
         'https://kjfr.vercel.app',
+        'https://www.qard-e-hasana-rowmari.com',
+        'https://qard-e-hasana-rowmari.com',
       ].filter(Boolean),
     ),
   );
